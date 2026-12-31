@@ -106,29 +106,47 @@ function tunjuk(id) { ["menu", "pilih", "peta", "hud"].forEach(s => $(s).hidden 
 const jumlah = m => [...data.kemajuan[m]].reduce((a, b) => a + +b, 0);
 const teksBintang = n => "★".repeat(n) + "☆".repeat(3 - n);
 function lukisAkaun() {
-  $("akaunBtn").hidden = $("rankBtn").hidden = !API_URL;
-  $("akaunTeks").textContent = guru && !data.token ? "Teacher mode: all levels open" : !API_URL || !data.token ? "Saved on this device" : data.nama + (data.belumHantar ? ": not synced yet" : ": progress saved");
-  $("akaunBtn").textContent = data.token ? "Log out" : "Save online";
+  const log = !!data.token; $("rankBtn").hidden = !API_URL; $("akaunBtn").hidden = !API_URL; $("heroBtn").hidden = !!API_URL && !log && !guru && !data.watak;
+  $("heroTeks").textContent = log || data.namaHero ? namaHero() : "Welcome";
+  $("akaunTeks").textContent = guru && !log ? "Teacher mode: all levels open" : !API_URL ? "Saved on this device" : !log ? "Not logged in" : data.belumHantar ? "Not synced yet" : "Progress saved";
+  $("akaunBtn").textContent = log ? "Log out" : "Log in";
 }
 function keMenu() {
   sesi++; tenang(); tunjuk("menu"); adegan.setDunia("F4-1"); adegan.menu(); lukisAkaun();
   $("modSenarai").replaceChildren(...Object.entries(MOD).map(([k, m]) => {
     const b = el("button", null, "mod"); b.append(el("b", m.nama), el("small", m.ket), el("span", data.kemajuan[k].length ? `${data.kemajuan[k].length}/${m.dunia.length * LEVEL}` : "Start"));
-    b.onclick = () => { BUNYI.tekan(); modKini = k; data.watak ? kePeta() : kePilih(kePeta); }; return b;
+    b.onclick = () => { BUNYI.tekan(); modKini = k; const log = perluLog(); log || !data.watak ? kePilih(kePeta, log) : kePeta(); }; return b;
   }));
-  $("heroTeks").textContent = data.watak ? "Hero: " + namaHero() : "Choose your hero";
+  rankKecil();
 }
-const namaHero = () => data.namaHero || "Hero";
+const namaHero = () => data.nama || data.namaHero || "Hero";
+// Students log in once, before the first level. If the server can't be reached they may still play, and are asked again next time.
+let luarTalian = false;
+const perluLog = () => !!API_URL && !data.token && !guru && !luarTalian;
 // Hero picker: the 3D hero behind the panel changes as the player taps.
 let lepasPilih = null;
-function kePilih(lepas) {
-  sesi++; lepasPilih = lepas; tunjuk("pilih"); adegan.setDunia("F4-1"); adegan.menu(); $("namaHero").value = data.namaHero; pilihWatak(data.watak || "l");
+function kePilih(lepas, log = false) {
+  sesi++; lepasPilih = lepas; tunjuk("pilih"); adegan.setDunia("F4-1"); adegan.menu(); $("masukKotak").hidden = !log; $("pilihSiap").hidden = log; $("tanpaLog").hidden = true; $("ralat").textContent = ""; pilihWatak(data.watak || "l");
 }
 function pilihWatak(w) { $("pilih").dataset.w = w; $("pilih").querySelectorAll("[data-w]").forEach(b => b.setAttribute("aria-pressed", b.dataset.w === w)); adegan.hero(w); }
 $("pilih").querySelectorAll("button[data-w]").forEach(b => b.onclick = () => { BUNYI.tekan(); pilihWatak(b.dataset.w); });
 $("heroBtn").onclick = () => { BUNYI.tekan(); kePilih(keMenu); };
-$("pilihBorang").onsubmit = e => {
-  e.preventDefault(); BUNYI.tekan(); data.watak = $("pilih").dataset.w; data.namaHero = $("namaHero").value.replace(/\s+/g, " ").trim().slice(0, 12); $("namaHero").blur(); simpanTempatan(); lepasPilih();
+$("pilihBalik").onclick = () => { BUNYI.tekan(); adegan.hero(data.watak || "l"); keMenu(); };
+const siapPilih = () => { data.watak = $("pilih").dataset.w; simpanTempatan(); lepasPilih(); };
+$("tanpaLog").onclick = () => { BUNYI.tekan(); luarTalian = true; siapPilih(); };
+$("pilihBorang").onsubmit = async e => {
+  e.preventDefault(); BUNYI.tekan(); if ($("masukKotak").hidden) return siapPilih();
+  const aksi = e.submitter?.value || "daftar", nama = $("nama").value.trim(), pin = $("pin").value, r = $("ralat"), s = sesi;
+  if (!/^[A-Za-z0-9_]{3,15}$/.test(nama)) { r.textContent = "Nickname: 3 to 15 letters or numbers, no spaces."; return $("nama").focus(); }
+  if (!/^\d{4}$/.test(pin)) { r.textContent = "The PIN must be exactly 4 digits."; return $("pin").focus(); }
+  const btn = $("pilih").querySelectorAll("button"); btn.forEach(b => b.disabled = true); r.textContent = "One moment...";
+  try {
+    const j = await api({ aksi, nama, pin });
+    data.nama = j.nama; data.token = j.token; data.kemajuan = gabung(data.kemajuan, j.kemajuan); $("pin").value = ""; $("nama").blur(); $("pin").blur(); rankMasa = 0;
+    if (s === sesi) siapPilih(); else simpanTempatan();
+    hantar();
+  } catch (x) { r.textContent = x.pelayan ? x.message : "Can't connect. Check your internet and try again."; $("tanpaLog").hidden = !!x.pelayan; }
+  btn.forEach(b => b.disabled = false);
 };
 function kePeta() {
   sesi++; tunjuk("peta"); adegan.menu();
@@ -213,7 +231,7 @@ async function jawab(L, s, q, btn, t) {
 }
 async function menang(L, s) {
   const bintang = L.hp === 100 ? 3 : L.hp >= 50 ? 2 : 1, m = MOD[modKini];
-  const p = [...data.kemajuan[modKini]]; if (L.i <= p.length) { p[L.i] = String(Math.max(+p[L.i] || 0, bintang)); data.kemajuan[modKini] = p.join(""); simpanTempatan(); hantar(); } // a level played ahead of its turn is not saved
+  const p = [...data.kemajuan[modKini]]; if (L.i <= p.length) { p[L.i] = String(Math.max(+p[L.i] || 0, bintang)); data.kemajuan[modKini] = p.join(""); simpanTempatan(); rankMasa = 0; hantar(); } // a level played ahead of its turn is not saved
   $("panel").hidden = true; $("musuhKotak").classList.remove("ada"); $("giliran").classList.remove("ada"); BUNYI.menang(); sepanduk(teksBintang(bintang), `${MUSUH[L.lv]} defeated`);
   await adegan.tewas(); if (s !== sesi) return;
   const tamat = L.i + 1 >= m.dunia.length * LEVEL;
@@ -238,26 +256,14 @@ addEventListener("keydown", e => { if ("1234".includes(e.key) && !$("hud").hidde
 
 /* ---------- akaun ---------- */
 $("akaunBtn").onclick = async () => {
-  if (!data.token) { $("ralat").textContent = ""; return $("login").showModal(); }
+  if (!data.token) { BUNYI.tekan(); return kePilih(keMenu, true); }
   $("akaunBtn").disabled = true; await hantar(); $("akaunBtn").disabled = false;
   if (data.belumHantar) { $("akaunTeks").textContent = "No connection. You are still logged in so nothing is lost."; return; }
-  data = { ...data, kemajuan: kosong(), nama: "", token: "" }; simpanTempatan(); keMenu();
-};
-$("loginTutup").onclick = () => $("login").close();
-$("loginBorang").onsubmit = async e => {
-  e.preventDefault(); const aksi = e.submitter?.value || "masuk", nama = $("nama").value.trim(), pin = $("pin").value, r = $("ralat");
-  if (!/^[A-Za-z0-9_]{3,15}$/.test(nama)) { r.textContent = "Use 3 to 15 letters or numbers, with no spaces."; return $("nama").focus(); }
-  if (!/^\d{4}$/.test(pin)) { r.textContent = "The PIN must be exactly 4 digits."; return $("pin").focus(); }
-  const btn = $("loginBorang").querySelectorAll("button"); btn.forEach(b => b.disabled = true); r.textContent = "One moment...";
-  try {
-    const j = await api({ aksi, nama, pin });
-    data.nama = j.nama; data.token = j.token; data.kemajuan = gabung(data.kemajuan, j.kemajuan); simpanTempatan(); $("pin").value = ""; $("login").close(); keMenu(); hantar();
-  } catch (x) { r.textContent = x.pelayan ? x.message : "Can't connect. Check your internet and try again."; }
-  btn.forEach(b => b.disabled = false);
+  data = { ...data, kemajuan: kosong(), nama: "", namaHero: "", token: "" }; rank = null; rankMasa = 0; $("nama").value = ""; simpanTempatan(); keMenu();
 };
 
 /* ---------- ranking ---------- */
-const TAB = [["semua", "All"], ["f4", "Form 4"], ["f5", "Form 5"], ["campur", "Mixed"]]; let rank = null, tabKini = "semua";
+const TAB = [["semua", "All"], ["f4", "Form 4"], ["f5", "Form 5"], ["campur", "Mixed"]]; let rank = null, rankMasa = 0, rankSibuk = null, tabKini = "semua";
 function lukisRank() {
   $("rankTab").replaceChildren(...TAB.map(([k, n]) => { const b = el("button", n, "butang"); b.type = "button"; b.setAttribute("aria-pressed", k === tabKini); b.onclick = () => { BUNYI.tekan(); tabKini = k; lukisRank(); }; return b; }));
   $("rankMasuk").hidden = !!data.token; const isi = $("rankIsi"); isi.replaceChildren(); if (!rank) return;
@@ -267,12 +273,24 @@ function lukisRank() {
   s.forEach(([nama, b], i) => isi.append(baris(i + 1, nama, b, me?.[0] === i + 1)));
   if (me && me[0] > s.length) isi.append(baris(me[0], data.nama, me[1], true));
 }
+const ambilRank = () => rankSibuk ||= (async () => { try { if (data.belumHantar) await hantar(); const t = data.token, j = await api({ aksi: "ranking", token: t }); if (t === data.token) { rank = j; rankMasa = Date.now(); } } finally { rankSibuk = null; } })();
+// Small ranking on the first page: the top three, plus the player's own place. Fetched again only when it is over two minutes old.
+function lukisKecil(gagal) {
+  const k = $("rankBtn"), s = rank?.senarai.semua || [], me = rank?.saya.semua, baris = (n, nama, b, aku) => { const l = el("span", null, aku ? "aku" : ""); l.append(el("b", n), el("i", nama), el("em", b + " ★")); return l; };
+  k.replaceChildren(el("b", "Ranking")); if (!s.length) return k.append(el("span", rank ? "No one here yet. Win a level to be first." : gagal ? "Can't load. Tap to try again." : "Loading...", "tiada"));
+  s.slice(0, 3).forEach(([nama, b], i) => k.append(baris(i + 1, nama, b, me?.[0] === i + 1))); if (me && me[0] > 3) k.append(baris(me[0], data.nama, me[1], true));
+}
+let sediaRank = false;
+async function rankKecil() {
+  if (!API_URL) return; lukisKecil(); if (!sediaRank || Date.now() - rankMasa < 12e4) return;
+  let gagal = false; try { await ambilRank(); } catch { gagal = true; } lukisKecil(gagal);
+}
 $("rankBtn").onclick = async () => {
-  BUNYI.tekan(); rank = null; $("rankBil").textContent = "Loading..."; lukisRank(); $("rank").showModal();
-  try { if (data.belumHantar) await hantar(); rank = await api({ aksi: "ranking", token: data.token }); } catch { $("rankBil").textContent = "Can't load the ranking. Check your internet and try again."; return; }
-  lukisRank();
+  BUNYI.tekan(); $("rankBil").textContent = "Loading..."; lukisRank(); $("rank").showModal();
+  try { await ambilRank(); } catch { $("rankBil").textContent = "Can't load the ranking. Check your internet and try again."; return; }
+  lukisRank(); lukisKecil();
 };
 $("rankTutup").onclick = () => $("rank").close();
 $("rankMasuk").onclick = () => { $("rank").close(); $("akaunBtn").click(); };
 
-adegan.hero(data.watak || "l"); keMenu(); $("muat").className = "siap"; setTimeout(() => $("muat").remove(), 600); ambilSoalan(); if (data.belumHantar) hantar();
+adegan.hero(data.watak || "l"); keMenu(); $("muat").className = "siap"; setTimeout(() => $("muat").remove(), 600); ambilSoalan().then(() => { sediaRank = true; if (!$("menu").hidden) rankKecil(); }); if (data.belumHantar) hantar();
