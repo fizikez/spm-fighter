@@ -222,7 +222,7 @@ export function buatAdegan(canvas) {
     if (gegar > .001) { cam.position.x += rnd(-gegar, gegar); cam.position.y += rnd(-gegar, gegar); gegar *= Math.exp(-dt * 7); }
     isi.position.set(cam.position.x + 1.2, cam.position.y + 1.4, cam.position.z); cam.lookAt(cl); if (mod === "lari" && !kurangGerak) cam.rotateZ(Math.sin(masa * 1.1) * .02); cam.fov = mix(cam.fov, fovAsas + pc * (mod === "lari" ? 7 : 0), a);
     const lw = ["lawan", "aksi", "lompat", "seru", "sihir"].includes(mod), sisi = panelKiri > W * .3 && HH < 500 && lw; ofsX = mix(ofsX, sisi ? .5 - panelKiri / 2 / W : mod === "menu" && cam.aspect > 1.2 ? .22 : 0, a);
-    ofs = mix(ofs, sisi ? -.06 : lw ? (panelAtas ? Math.max(.05, .5 - (panelAtas + 70) / 2 / HH) : .17) : mod === "menu" ? (cam.aspect > 1.2 ? .02 : cam.aspect > .6 ? -.02 : .15) : 0, a);
+    ofs = mix(ofs, sisi ? -.06 : lw ? (panelAtas ? Math.max(.05, .5 - (panelAtas + 70) / 2 / HH) : .17) : mod === "menu" ? (cam.aspect > 1.2 ? .02 : cam.aspect > .6 ? -.02 : .02) : 0, a);
     cam.setViewOffset(W, HH, ofsX * W, ofs * HH, W, HH);
     guna ? K.render() : R.render(S, cam);
   }
