@@ -112,10 +112,12 @@ function lukisAkaun() {
   $("akaunBtn").textContent = log ? "Log out" : "Log in";
 }
 function keMenu() {
+  if (perluLog()) return keLog();
+  $("menuPanel").hidden = false; if ($("pilihBorang").parentNode === $("menu")) $("pilih").append($("pilihBorang"));
   sesi++; tenang(); tunjuk("menu"); adegan.setDunia("F4-1"); adegan.menu(); lukisAkaun();
   $("modSenarai").replaceChildren(...Object.entries(MOD).map(([k, m]) => {
     const b = el("button", null, "mod"); b.append(el("b", m.nama), el("small", m.ket), el("span", data.kemajuan[k].length ? `${data.kemajuan[k].length}/${m.dunia.length * LEVEL}` : "Start"));
-    b.onclick = () => { BUNYI.tekan(); modKini = k; const log = perluLog(); log || !data.watak ? kePilih(kePeta, log) : kePeta(); }; return b;
+    b.onclick = () => { BUNYI.tekan(); modKini = k; data.watak ? kePeta() : kePilih(kePeta); }; return b;
   }));
   rankKecil();
 }
@@ -125,27 +127,31 @@ let luarTalian = false;
 const perluLog = () => !!API_URL && !data.token && !guru && !luarTalian;
 // Hero picker: the 3D hero behind the panel changes as the player taps.
 let lepasPilih = null;
-function kePilih(lepas, log = false) {
-  sesi++; lepasPilih = lepas; tunjuk("pilih"); adegan.setDunia("F4-1"); adegan.menu(); $("masukKotak").hidden = !log; $("pilihSiap").hidden = log; $("tanpaLog").hidden = true; $("ralat").textContent = ""; pilihWatak(data.watak || "l");
+const susunBorang = (rumah, sebelum, log) => { rumah.insertBefore($("pilihBorang"), sebelum); $("menuPanel").hidden = log; $("masukKotak").hidden = !log; $("pilihSiap").hidden = log; $("ralat").textContent = ""; pilihWatak(data.watak || "l"); };
+function kePilih(lepas) { sesi++; lepasPilih = lepas; tunjuk("pilih"); adegan.setDunia("F4-1"); adegan.menu(); susunBorang($("pilih"), null, false); }
+// Login is the first page: the same page as the menu, with the login form in place of the stage menu.
+function keLog() {
+  sesi++; lepasPilih = keMenu; tenang(); tunjuk("menu"); adegan.setDunia("F4-1"); adegan.menu(); lukisAkaun(); susunBorang($("menu"), $("kredit"), true); rankKecil();
+  const balik = guru || luarTalian; $("tanpaLog").textContent = balik ? "Back to menu" : "Play without saving online"; $("tanpaLog").hidden = !balik;
 }
-function pilihWatak(w) { $("pilih").dataset.w = w; $("pilih").querySelectorAll("[data-w]").forEach(b => b.setAttribute("aria-pressed", b.dataset.w === w)); adegan.hero(w); }
-$("pilih").querySelectorAll("button[data-w]").forEach(b => b.onclick = () => { BUNYI.tekan(); pilihWatak(b.dataset.w); });
+function pilihWatak(w) { $("pilihBorang").dataset.w = w; $("pilihBorang").querySelectorAll("[data-w]").forEach(b => b.setAttribute("aria-pressed", b.dataset.w === w)); adegan.hero(w); }
+$("pilihBorang").querySelectorAll("button[data-w]").forEach(b => b.onclick = () => { BUNYI.tekan(); pilihWatak(b.dataset.w); });
 $("heroBtn").onclick = () => { BUNYI.tekan(); kePilih(keMenu); };
 $("pilihBalik").onclick = () => { BUNYI.tekan(); adegan.hero(data.watak || "l"); keMenu(); };
-const siapPilih = () => { data.watak = $("pilih").dataset.w; simpanTempatan(); lepasPilih(); };
+const siapPilih = () => { data.watak = $("pilihBorang").dataset.w; simpanTempatan(); lepasPilih(); };
 $("tanpaLog").onclick = () => { BUNYI.tekan(); luarTalian = true; siapPilih(); };
 $("pilihBorang").onsubmit = async e => {
   e.preventDefault(); BUNYI.tekan(); if ($("masukKotak").hidden) return siapPilih();
   const aksi = e.submitter?.value || "daftar", nama = $("nama").value.trim(), pin = $("pin").value, r = $("ralat"), s = sesi;
   if (!/^[A-Za-z0-9_]{3,15}$/.test(nama)) { r.textContent = "Nickname: 3 to 15 letters or numbers, no spaces."; return $("nama").focus(); }
   if (!/^\d{4}$/.test(pin)) { r.textContent = "The PIN must be exactly 4 digits."; return $("pin").focus(); }
-  const btn = $("pilih").querySelectorAll("button"); btn.forEach(b => b.disabled = true); r.textContent = "One moment...";
+  const btn = $("pilihBorang").querySelectorAll("button"); btn.forEach(b => b.disabled = true); r.textContent = "One moment...";
   try {
     const j = await api({ aksi, nama, pin });
     data.nama = j.nama; data.token = j.token; data.kemajuan = gabung(data.kemajuan, j.kemajuan); $("pin").value = ""; $("nama").blur(); $("pin").blur(); rankMasa = 0;
     if (s === sesi) siapPilih(); else simpanTempatan();
     hantar();
-  } catch (x) { r.textContent = x.pelayan ? x.message : "Can't connect. Check your internet and try again."; $("tanpaLog").hidden = !!x.pelayan; }
+  } catch (x) { r.textContent = x.pelayan ? x.message : "Can't connect. Check your internet and try again."; if (!x.pelayan) $("tanpaLog").hidden = false; }
   btn.forEach(b => b.disabled = false);
 };
 function kePeta() {
@@ -256,7 +262,7 @@ addEventListener("keydown", e => { if ("1234".includes(e.key) && !$("hud").hidde
 
 /* ---------- akaun ---------- */
 $("akaunBtn").onclick = async () => {
-  if (!data.token) { BUNYI.tekan(); return kePilih(keMenu, true); }
+  if (!data.token) { BUNYI.tekan(); return keLog(); }
   $("akaunBtn").disabled = true; await hantar(); $("akaunBtn").disabled = false;
   if (data.belumHantar) { $("akaunTeks").textContent = "No connection. You are still logged in so nothing is lost."; return; }
   data = { ...data, kemajuan: kosong(), nama: "", namaHero: "", token: "" }; rank = null; rankMasa = 0; $("nama").value = ""; simpanTempatan(); keMenu();
@@ -291,6 +297,6 @@ $("rankBtn").onclick = async () => {
   lukisRank(); lukisKecil();
 };
 $("rankTutup").onclick = () => $("rank").close();
-$("rankMasuk").onclick = () => { $("rank").close(); $("akaunBtn").click(); };
+$("rankMasuk").onclick = () => { $("rank").close(); keLog(); };
 
 adegan.hero(data.watak || "l"); keMenu(); $("muat").className = "siap"; setTimeout(() => $("muat").remove(), 600); ambilSoalan().then(() => { sediaRank = true; if (!$("menu").hidden) rankKecil(); }); if (data.belumHantar) hantar();
