@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1238">
+<meta name="description" content="Fight monsters by answering SPM Physics questions. Form 4 and Form 5, in Malay and English.">
+<title>SPM Fighter: Physics Edition</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
+<style>
+:root{--tajuk:"Marcellus",Georgia,serif;--teks:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;--garis:#dfe7ff;--emas:#ffd873;--hijau:#6ff0a4;--merah:#ff8a94;--redup:#b9c6f2}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#0b1238;color:#fff;font:17px/1.4 var(--teks);-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--emas);outline-offset:2px}
+[hidden]{display:none!important}
+.skrin{position:fixed;inset:0;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.tetingkap{background:linear-gradient(175deg,rgba(24,31,52,.84),rgba(9,12,24,.92));border:1px solid rgba(214,196,150,.55);border-radius:6px;box-shadow:0 10px 34px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.butang{min-height:52px;padding:10px 18px;border-radius:8px;border:1px solid rgba(223,231,255,.4);background:rgba(8,14,60,.55)}
+.butang:hover{background:rgba(90,122,240,.5)}
+.utama{background:var(--emas);color:#2a1a00;border-color:#fff2c4;font-weight:700}
+.utama:hover{background:#ffe59c}
+.bulat{width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(223,231,255,.5);background:rgba(10,17,66,.75);font-size:18px;display:grid;place-items:center}
+#bunyiMenu{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));right:14px}
+#rankBtn{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));left:14px}
+#rank[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 28px)}
+#rankTab{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}#rankTab button{padding-inline:2px;font-size:14px}#rankTab [aria-pressed=true]{background:var(--emas);color:#10132e}
+#rankIsi{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0}
+#rankIsi li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;min-height:42px;padding:0 10px;border-bottom:1px solid rgba(223,231,255,.16)}
+#rankIsi li.tiada{display:block;padding-block:12px}#rankIsi span{overflow-wrap:anywhere}#rankIsi b,#rankIsi em{color:var(--emas);font-style:normal;font-variant-numeric:tabular-nums}#rankIsi li.aku{position:sticky;top:0;bottom:0;background:#3a3a4e}
+.bulat svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+#menu,#pilih{display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+#menu header,#pilih header{text-align:center;padding-top:7vh}
+h1{font:400 clamp(46px,14.5vw,92px)/.95 var(--tajuk);letter-spacing:.01em;text-shadow:0 3px 0 #1b2c7c,0 8px 26px rgba(5,8,40,.6);text-wrap:balance}
+#menu header p{margin-top:10px;font:400 clamp(20px,6vw,30px)/1.2 var(--tajuk);color:var(--emas);text-shadow:0 1px 6px #0b1238,0 0 2px #0b1238}
+.pilih{width:100%;max-width:460px;padding:10px}
+.mod{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;text-align:left;padding:12px 14px 12px 34px;border:0;border-radius:6px;background:none;position:relative;min-height:64px;align-items:center}
+.mod+.mod{border-top:1px solid rgba(223,231,255,.18)}
+.mod:hover,.mod:focus-visible{background:rgba(130,160,255,.25)}
+.mod::before,.jawab button::before{content:"";position:absolute;left:12px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:11px solid var(--emas);opacity:0}
+.mod:hover::before,.mod:focus-visible::before,.jawab button:hover::before,.jawab button:focus-visible::before{opacity:1}
+.mod b{font:400 22px/1.2 var(--tajuk)}
+.mod small{color:var(--redup);font-size:14px;grid-column:1}
+.mod span{grid-row:1/3;grid-column:2;color:var(--emas);font-variant-numeric:tabular-nums}
+.duaWatak{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duaWatak [aria-pressed=true]{border-color:var(--emas);box-shadow:inset 0 0 0 1px var(--emas);background:rgba(90,122,240,.45)}
+#pilihBorang{padding:14px}#pilihBorang>.butang{width:100%;margin-top:14px}#pilih h2{font:400 clamp(28px,8vw,42px)/1.1 var(--tajuk);text-shadow:0 2px 10px #0b1238}#heroNama{overflow-wrap:anywhere}#heroTeks{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.akaun{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px 2px 14px;margin-top:8px;border-top:1px solid rgba(223,231,255,.3);font-size:14px;color:var(--redup)}
+.akaun .butang{min-height:44px;padding:6px 14px;color:#fff}
+
+#peta{background:rgba(6,10,44,.66);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.atas{display:flex;align-items:center;gap:12px;max-width:620px;margin:0 auto 14px}
+.atas h2{font:400 28px/1.1 var(--tajuk);flex:1}
+.bintangJumlah{color:var(--emas);font-variant-numeric:tabular-nums}
+#senarai{max-width:620px;margin:0 auto;display:grid;gap:12px;padding-bottom:20px}
+.dunia{padding:14px}
+.dunia h3{font:400 21px/1.2 var(--tajuk)}
+.dunia p{font-size:14px;color:var(--redup);margin-bottom:12px}
+.dunia.kunci{opacity:.6}
+.nod{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.nod button{aspect-ratio:1;max-height:84px;width:100%;border-radius:10px;border:2px solid rgba(223,231,255,.35);background:rgba(8,14,60,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:20px;padding:0}
+.nod button small{font-size:12px;color:var(--emas);letter-spacing:.04em;min-height:15px}
+.nod button.siap{background:var(--w)}
+.nod button.siap{color:#10132e;border-color:#fff}.nod button.siap small{color:#10132e}
+.nod button.kini{border-color:var(--emas);box-shadow:0 0 0 3px rgba(255,216,115,.35)}
+.nod button:disabled{cursor:default;color:#8794c7}
+
+#giliran{display:flex;gap:6px;align-items:center;justify-content:center;margin:8px auto auto;font-size:13px;pointer-events:none!important;visibility:hidden}#giliran.ada{visibility:visible}
+#giliran span{padding:4px 11px;background:rgba(9,12,24,.74);border-left:3px solid var(--hijau);color:#d5dbea;transition:.25s}#giliran span.lawan{border-color:var(--merah)}#giliran span:first-child{background:rgba(30,38,62,.92);color:#fff;font-size:15px;font-weight:600}
+#pusingan{position:fixed;left:0;right:0;top:30%;padding:9px 0;text-align:center;font:400 clamp(28px,7vw,44px)/1.1 var(--tajuk);letter-spacing:.03em;background:linear-gradient(90deg,transparent,rgba(9,12,24,.82) 28%,rgba(9,12,24,.82) 72%,transparent);pointer-events:none;opacity:0}#pusingan.go{animation:pusing .95s ease-out}#pusingan.lawan{color:var(--merah)}
+@keyframes pusing{0%{opacity:0;translate:-60px 0}22%{opacity:1;translate:0 0}72%{opacity:1;translate:6px 0}100%{opacity:0;translate:60px 0}}
+#hud{pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#hud>*{pointer-events:auto}
+.barAtas{display:flex;gap:10px;align-items:flex-start;width:100%;max-width:760px;margin:0 auto}
+.musuh{flex:1;padding:8px 14px 10px;visibility:hidden}
+.musuh.ada{visibility:visible}
+.baris{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.nama{font:400 19px/1.2 var(--tajuk)}
+.hp{font-size:14px;font-variant-numeric:tabular-nums}
+.bar{height:9px;border-radius:5px;background:#070b30;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;width:100%;transition:width .45s;border-radius:5px;background:linear-gradient(90deg,#ff5a6e,#ffb05c)}
+#heroBar i{background:linear-gradient(90deg,#35d58c,#b6f56c)}
+#heroBar.nazak i{background:#ff5a6e}
+#panel{width:100%;max-width:760px;margin:0 auto;padding:12px 14px 14px}
+.status{display:grid;grid-template-columns:1fr auto;gap:0 16px;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(223,231,255,.25);margin-bottom:10px}
+.kuasa{display:flex;gap:5px;align-items:center;font-size:13px;color:var(--redup)}
+.kuasa b{width:16px;height:16px;transform:rotate(45deg) scale(.72);border:2px solid var(--garis);background:#070b30}
+.kuasa b.isi{background:var(--emas);border-color:#fff}
+#nombor{font-size:13px;color:var(--redup);display:flex;justify-content:space-between;gap:10px}#nombor b{font-weight:600}.t1{color:var(--hijau)}.t2{color:var(--emas)}.t3{color:#ff9db0}
+#soalan small,.jawab small,#maklum small{display:block;font-weight:400;font-style:italic;color:#c3cff8}
+#soalan small{font-size:16px;margin-top:4px}.jawab small{font-size:14px;line-height:1.25}#maklum small{font-size:14px;margin-top:2px}
+.jawab .betul small{color:#d9ffe8}.jawab .salah small{color:#ffdfe3}.jawab .pudar small{color:inherit}
+#panel.aksi #nombor,#panel.aksi #soalan,#panel.aksi .jawab{display:none}#panel.aksi .status{margin-bottom:0;border:0;padding-bottom:0}
+#soalan{font-size:19px;line-height:1.35;font-weight:600;margin:2px 0 12px;text-wrap:pretty}
+.jawab{display:grid;gap:8px}
+.jawab button{position:relative;text-align:left;padding:10px 12px 10px 32px;min-height:52px;border-radius:7px;border:1px solid rgba(223,231,255,.35);background:rgba(8,14,60,.6)}
+.jawab button:hover{background:rgba(90,122,240,.5)}
+.jawab button.betul{background:#157a4c;border-color:var(--hijau)}
+.jawab button.salah{background:#8c2338;border-color:var(--merah)}
+.jawab button:disabled{cursor:default}
+.jawab button.pudar{color:#8794c7}
+#maklum{margin-top:10px;display:grid;gap:10px}
+#maklum p{font-size:16px}#maklum p b{color:var(--hijau)}#maklum.x p b{color:var(--merah)}
+#lapis{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.angka{position:absolute;font:400 52px/1 var(--tajuk);transform:translate(-50%,-50%);text-shadow:0 0 3px #000,0 3px 0 #000;animation:naik 1.05s ease-out forwards}
+.angka.genting{font-size:76px;color:var(--emas)}.angka.sakit{color:var(--merah)}
+@keyframes naik{0%{opacity:0;scale:.4}18%{opacity:1;scale:1.25}30%{scale:1}75%{opacity:1}100%{opacity:0;translate:0 -70px}}
+#sepanduk{position:fixed;left:0;right:0;top:17%;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s;font:400 clamp(30px,9vw,54px)/1.1 var(--tajuk);text-shadow:0 2px 0 #0b1238,0 0 18px #0b1238}
+#sepanduk small{display:block;font:600 16px/1.4 var(--teks)}
+#sepanduk.nampak{opacity:1}
+#silau{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#silau.go{animation:silau .5s}
+@keyframes silau{0%,35%{opacity:.85}20%{opacity:.1}100%{opacity:0}}
+dialog{margin:auto;width:min(420px,calc(100vw - 28px));padding:22px;color:#fff}
+dialog::backdrop{background:rgba(5,8,36,.66)}
+dialog h2{font:400 29px/1.15 var(--tajuk);margin-bottom:8px}
+dialog p{color:#dbe3ff}
+dialog label,#pilih label{display:block;margin-top:14px;font-size:15px}
+dialog input,#pilih input{width:100%;height:50px;margin-top:5px;padding:0 14px;border-radius:7px;border:1px solid var(--garis);background:#070b30;font-size:18px}
+.ralat{color:#ffb3ba!important;min-height:1.5em;margin-top:8px;font-size:15px}
+.tindakan{display:grid;gap:9px;margin-top:14px}
+.bintang{font-size:42px;color:var(--emas);letter-spacing:.08em}
+@media(min-width:700px){.jawab{grid-template-columns:1fr 1fr}}
+@media(max-height:620px){#soalan{font-size:17px;margin-bottom:8px}.jawab{grid-template-columns:1fr 1fr;gap:6px}.jawab button{min-height:46px;padding-block:6px}#menu header{padding-top:1vh}h1{font-size:46px}.status{padding-bottom:6px;margin-bottom:6px}}
+@media(max-height:500px) and (min-width:600px){#giliran{margin-left:0;width:calc(48% - 10px)}#pusingan{right:52%}#maklum{margin-top:6px;gap:6px}#maklum p{font-size:14px}#maklum button{min-height:44px;padding-block:6px}#panel{padding:8px 12px 10px}#soalan{font-size:15px;line-height:1.25}#soalan small{font-size:13px;margin-top:2px}.jawab button{font-size:14px;line-height:1.2;padding-block:5px;min-height:44px}.jawab small{font-size:12px}#maklum,#maklum small{font-size:13px}.barAtas{width:calc(48% - 10px);margin:0}#panel{position:absolute;right:14px;top:14px;max-height:calc(100% - 28px);width:51%;overflow-y:auto}#menu,#pilih{flex-direction:row;gap:20px}#menu header,#pilih header{flex:1}.pilih{flex:1.2}.mod{min-height:54px;padding-block:7px}#sepanduk{right:52%}}
+@media(prefers-reduced-motion:reduce){#silau.go{animation:none}#pusingan.go{animation-name:pusingT}@keyframes pusingT{0%,100%{opacity:0}20%,80%{opacity:1}}.angka{animation-duration:1.4s}}
+@media(max-height:500px) and (min-width:600px){#pilih header{align-self:flex-start}}
+#muat{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d1430;color:#fff;transition:opacity .5s}
+#muat b{font-size:clamp(30px,9vw,52px);font-weight:800}
+#muat div{width:min(260px,64vw);height:8px;border-radius:8px;background:#ffffff2e;overflow:hidden}
+#muat i{display:block;height:100%;width:0;border-radius:8px;background:#5fd8ff;transition:width .2s}
+#muat.siap{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="kanvas" aria-hidden="true"></canvas>
+
+<div id="muat" role="status"><b>SPM Fighter</b><span>Loading the world...</span><div><i id="muatBar"></i></div></div>
+
+<main id="menu" class="skrin" hidden>
+  <button class="butang" id="rankBtn" type="button" hidden>Ranking</button>
+  <button class="bulat" id="bunyiMenu" type="button"></button>
+  <header><h1>SPM Fighter</h1><p>Physics Edition</p></header>
+  <div class="tetingkap pilih">
+    <div id="modSenarai"></div>
+    <div class="akaun"><span id="heroTeks"></span><button class="butang" id="heroBtn">Change hero</button></div>
+    <div class="akaun"><span id="akaunTeks"></span><button class="butang" id="akaunBtn" hidden></button></div>
+  </div>
+</main>
+
+<section id="pilih" class="skrin" hidden>
+  <header><h2>Choose your hero</h2></header>
+  <form class="tetingkap pilih" id="pilihBorang">
+    <div class="duaWatak"><button type="button" class="butang" data-w="l">Male</button><button type="button" class="butang" data-w="p">Female</button></div>
+    <label>Hero name<input id="namaHero" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Hero"></label>
+    <button class="butang utama">Ready</button>
+  </form>
+</section>
+
+<section id="peta" class="skrin" hidden>
+  <div class="atas"><button class="bulat" id="petaBalik" aria-label="Back to menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="petaTajuk"></h2><span class="bintangJumlah" id="petaBintang"></span></div>
+  <div id="senarai"></div>
+</section>
+
+<section id="hud" class="skrin" hidden>
+  <div class="barAtas">
+    <button class="bulat" id="keluar" aria-label="Back to map"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="tetingkap musuh" id="musuhKotak"><div class="baris"><span class="nama" id="musuhNama"></span><span class="hp" id="musuhHp"></span></div><div class="bar"><i id="musuhBar"></i></div></div>
+    <button class="bulat" id="bunyiBtn"></button>
+  </div>
+  <div id="giliran" aria-label="Turn order"></div>
+  <div class="tetingkap" id="panel" hidden>
+    <div class="status">
+      <div><div class="baris"><span class="nama" id="heroNama">Hero</span><span class="hp" id="heroHp"></span></div><div class="bar" id="heroBar"><i></i></div></div>
+      <div class="kuasa" id="kuasa"><span>Limit</span><b></b><b></b><b></b></div>
+    </div>
+    <div id="nombor"></div>
+    <div id="soalan" lang="ms"></div>
+    <div class="jawab" id="jawab" lang="ms"></div>
+    <div id="maklum" aria-live="polite" lang="ms"></div>
+  </div>
+</section>
+
+<div id="lapis" aria-hidden="true"></div>
+<div id="sepanduk" aria-live="polite"></div>
+<div id="pusingan" aria-live="polite"></div>
+<div id="silau"></div>
+
+<dialog class="tetingkap" id="hasil"><h2 id="hasilTajuk"></h2><div class="bintang" id="hasilBintang"></div><p id="hasilTeks"></p><div class="tindakan" id="hasilBtn"></div></dialog>
+<dialog class="tetingkap" id="rank"><h2>Ranking</h2><p id="rankBil" aria-live="polite"></p><div id="rankTab"></div><ol id="rankIsi"></ol><div class="tindakan"><button class="butang utama" type="button" id="rankMasuk">Log in to join the ranking</button><button class="butang" type="button" id="rankTutup">Close</button></div></dialog>
+<dialog class="tetingkap" id="login">
+  <form id="loginBorang">
+    <h2>Save your progress</h2><p>Use a nickname, not your full name. It will show on the ranking. Remember this PIN to continue on another phone.</p>
+    <label>Nickname<input id="nama" name="nama" autocomplete="off" maxlength="15" autocapitalize="none" spellcheck="false"></label>
+    <label>4-digit PIN<input id="pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+    <p class="ralat" id="ralat" aria-live="polite"></p>
+    <div class="tindakan"><button class="butang utama" value="masuk">Log in</button><button class="butang" value="daftar">New player</button><button class="butang" type="button" id="loginTutup">Play without an account</button></div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="soalan.js"></script>
+<script type="module" src="permainan.js"></script>
+</body>
+</html>
