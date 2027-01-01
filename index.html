@@ -148,6 +148,15 @@ dialog p{color:#dbe3ff}
 .kuasa{flex-wrap:wrap;justify-content:flex-end;max-width:128px}.kuasa span{flex-basis:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.kuasa b{width:14px;height:14px}.kuasa.penuh span{color:var(--emas);font-weight:700}.kuasa.penuh b{box-shadow:0 0 8px var(--emas)}
 @media(max-height:720px) and (max-width:599px){#rank{--br:28px;padding:14px 18px}#rank h2{font-size:24px;margin-bottom:2px}#rankTab{margin:8px 0}#rankTab button{min-height:40px;padding-block:2px}#rank .tindakan{margin-top:6px;gap:6px}#rank .tindakan .butang{min-height:44px;padding-block:4px}#rankLagi{min-height:32px;margin-top:0}}
 @media(max-height:500px) and (min-width:600px){#rankTab{gap:5px;margin:8px 0}#rankTab button{min-height:40px;padding-block:2px}#rank .tindakan{gap:6px;margin-top:0}#rank .tindakan .butang{min-height:44px;padding-block:4px}}
+.pangkat{font-weight:600;color:#b9c4e6}.pangkat[data-p="1"]{color:#7fd8ff}.pangkat[data-p="2"]{color:#8fb0ff}.pangkat[data-p="3"]{color:#c9a2ff}.pangkat[data-p="4"]{color:#ffad70}.pangkat[data-p="5"]{color:#ff8f9f}.pangkat[data-p="6"]{color:#ffd86b}
+#akaunTeks .pangkat{font-size:inherit}#rank #rankIsi li:not(.tiada){font-size:15px;line-height:1.08}#rankIsi .pangkat{display:block;font-size:11.5px;line-height:1.1}
+@media(max-height:720px){#rank #rankIsi li:not(.tiada){font-size:14px;line-height:1}#rankIsi .pangkat{font-size:11px;line-height:1}}
+.tangga{list-style:none;margin:10px 0 4px;padding:2px 12px;border:1px solid rgba(223,231,255,.2);border-radius:8px;background:rgba(6,10,30,.5)}.tangga li,#beritaIsi .tangga li{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;margin:0;padding:3px 0}.tangga li+li{border-top:1px solid rgba(223,231,255,.12)}.tangga img{width:56px;height:56px;display:block}.tangga b{font:400 20px/1.2 var(--tajuk)}.tangga span{color:#e6ebff;font-size:15px;font-variant-numeric:tabular-nums}.tangga li.aku{background:rgba(255,216,107,.13);box-shadow:-12px 0 0 rgba(255,216,107,.13),12px 0 0 rgba(255,216,107,.13)}
+#rankKepala{display:flex;align-items:center;justify-content:space-between;gap:12px}#rankKepala .butang{min-height:44px;padding:2px 14px 2px 6px;display:flex;align-items:center;gap:6px;font-size:15px}#rankKepala img{width:34px;height:34px}
+#rank #rankIsi li:not(.tiada){grid-template-columns:30px 32px 1fr auto;gap:7px}#rankIsi li>img,#rankIsi li>i{width:32px;height:32px;display:block}
+#tangga{width:min(400px,calc(100vw - 32px));padding:20px 0 0 22px}#tangga[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 32px)}#tangga h2{flex:none;margin:0 62px 4px 0}#tanggaIsi{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 22px 18px 0}#tanggaIsi p{margin:0;font-size:16px;line-height:1.4}#tanggaTutup{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1}
+@media(max-height:720px){#rank #rankIsi li:not(.tiada){grid-template-columns:28px 26px 1fr auto}#rankIsi li>img,#rankIsi li>i{width:26px;height:26px}#rankKepala .butang{min-height:40px}#rankKepala img{width:28px;height:28px}#tanggaIsi .tangga img{width:44px;height:44px}#tanggaIsi .tangga li{grid-template-columns:44px 1fr auto}}
+.naik{color:#6fe3a1;font-weight:700;font-size:.86em;white-space:nowrap;font-variant-numeric:tabular-nums}
 #beritaBtn{min-height:32px;padding:0 10px;border:0;background:none;color:var(--emas);text-shadow:inherit;text-decoration:underline;text-underline-offset:3px}
 #berita{width:min(400px,calc(100vw - 32px));padding:20px 0 0 22px}#berita[open]{display:flex;flex-direction:column;max-height:min(620px,calc(100dvh - 40px))}#berita h2{flex:none;margin:0 62px 12px 0}#beritaTutup{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1}
 #beritaIsi{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 22px 18px 0;border-top:1px solid rgba(223,231,255,.25)}#beritaIsi h3{margin:14px 0 4px;font:400 20px/1.2 var(--tajuk);color:var(--emas)}#beritaIsi ul{margin:0;padding-left:20px}#beritaIsi li{margin:3px 0;font-size:16px;line-height:1.4;color:#e6ebff}
@@ -259,16 +268,19 @@ dialog p{color:#dbe3ff}
 
 <dialog class="tetingkap" id="hasil"><h2 id="hasilTajuk"></h2><div class="bintang" id="hasilBintang"></div><p id="hasilTeks"></p><div class="tindakan" id="hasilBtn"></div></dialog>
 <dialog class="tetingkap" id="berita" aria-labelledby="beritaTajuk"><button type="button" id="beritaTutup" aria-label="Close">×</button><h2 id="beritaTajuk">What's New</h2><div id="beritaIsi" tabindex="0" role="region" aria-labelledby="beritaTajuk">
+<h3>Ranks</h3><ul><li>Collect stars to earn a higher rank. Each rank goes up from I to IV, every 25 stars.</li><li><span class="naik">▲3</span> beside a name means that player climbed 3 places today.</li></ul>
+<ol id="beritaPangkat" class="tangga"></ol>
 <h3>Calculator</h3><ul><li>Helps you work out the answer without leaving the game.</li><li>Tap FZCalc during any question.</li></ul>
 <h3>Formula</h3><ul><li>Helps you remember which formula to use.</li><li>Shows what each symbol means and its unit.</li></ul>
 <h3>Daily Boss</h3><ul><li>Helps you revise a little every day with 5 new questions.</li><li>Choose Form 4 or Form 5, then compete in the daily ranking.</li></ul>
 <h3>Combo</h3><ul><li>Rewards you for answering carefully.</li><li>The more you get right in a row, the stronger your attack.</li></ul>
 <h3>My Mistakes</h3><ul><li>Helps you improve on the questions you got wrong.</li><li>Each one stays there until you answer it correctly.</li></ul>
 </div></dialog>
-<dialog class="tetingkap" id="rank"><h2>Ranking</h2><p id="rankBil" aria-live="polite"></p><div id="rankTab"></div><ol id="rankIsi" tabindex="0" aria-label="Ranking list"></ol><button type="button" id="rankLagi" hidden>Scroll for more ▾</button><div class="tindakan"><button class="butang utama" type="button" id="rankMasuk">Log in to join the ranking</button><button class="butang" type="button" id="rankTutup">Close</button></div></dialog>
+<dialog class="tetingkap" id="tangga" aria-labelledby="tanggaTajuk"><button type="button" id="tanggaTutup" aria-label="Close">×</button><h2 id="tanggaTajuk">Ranks</h2><div id="tanggaIsi" tabindex="0" role="region" aria-labelledby="tanggaTajuk"><p id="tanggaTeks"></p><ol id="tanggaSenarai" class="tangga"></ol></div></dialog>
+<dialog class="tetingkap" id="rank"><div id="rankKepala"><h2>Ranking</h2><button class="butang" type="button" id="tanggaBtn"><img src="./pangkat-6.webp" alt="" width="34" height="34">Ranks</button></div><p id="rankBil" aria-live="polite"></p><div id="rankTab"></div><ol id="rankIsi" tabindex="0" aria-label="Ranking list"></ol><button type="button" id="rankLagi" hidden>Scroll for more ▾</button><div class="tindakan"><button class="butang utama" type="button" id="rankMasuk">Log in to join the ranking</button><button class="butang" type="button" id="rankTutup">Close</button></div></dialog>
 
 <script src="config.js"></script>
 <script src="soalan.js"></script>
-<script type="module" src="permainan.js?v=12"></script>
+<script type="module" src="permainan.js?v=14"></script>
 </body>
 </html>

@@ -152,10 +152,16 @@ let sesi = 0, modKini = "f4", jenisKini = "biasa"; const sediaBank = ambilSoalan
 function tunjuk(id) { fz.tutup(); rumus.tutup(); ["menu", "pilih", "peta", "hud"].forEach(s => $(s).hidden = s !== id); $("sepanduk").className = ""; }
 const jumlah = m => [...data.kemajuan[m]].reduce((a, b) => a + +b, 0);
 const teksBintang = n => "★".repeat(n) + "☆".repeat(3 - n);
+// A player's title comes from all their stars together: a new name every 100, and I to IV for every 25 inside it. 600 and above is Legend.
+const PANGKAT = ["Rookie", "Fighter", "Knight", "Elite", "Champion", "Master", "Legend"];
+const pangkatKe = n => Math.min(6, Math.floor(n / 100)), lambang = i => { const g = el("img"); g.src = `./pangkat-${i}.webp`; g.alt = ""; g.decoding = "async"; return g; };
+const tangga = (ol, aku = -1) => ol.replaceChildren(...PANGKAT.map((n, i) => { const l = el("li", null, i === aku ? "aku" : ""), b = el("b", n, "pangkat"); b.dataset.p = i; l.append(lambang(i), b, el("span", `${i * 100}–${i < 6 ? i * 100 + 99 : 630} ★`)); return l; }));
+const pangkat = n => { const i = Math.min(6, Math.floor(n / 100)), e = el("small", PANGKAT[i] + (i < 6 ? " " + ["I", "II", "III", "IV"][Math.floor(n % 100 / 25)] : ""), "pangkat"); e.dataset.p = i; return e; };
 function lukisAkaun() {
   const log = !!data.token; $("rankBtn").hidden = !API_URL; $("akaunBtn").hidden = !API_URL; $("heroBtn").hidden = !!API_URL && !log && !guru && !data.watak;
   $("heroTeks").textContent = log || data.namaHero ? namaHero() : "Welcome";
-  $("akaunTeks").textContent = guru && !log ? "Teacher mode: all levels open" : !API_URL ? "Saved on this device" : !log ? "Not logged in" : data.belumHantar ? "Not synced yet" : "Progress saved";
+  $("akaunTeks").textContent = guru && !log ? "Teacher mode: all levels open" : !API_URL ? "Saved on this device" : !log ? "Not logged in" : data.belumHantar ? "Not synced yet" : "";
+  if (log && API_URL && !data.belumHantar) $("akaunTeks").append(pangkat(jumlah("f4") + jumlah("f5") + jumlah("campur")), ", saved");
   $("akaunBtn").textContent = log ? "Log out" : "Log in";
 }
 function keMenu() {
@@ -374,34 +380,43 @@ $("akaunBtn").onclick = async () => {
 
 /* ---------- what's new ---------- */
 // Shown once on each device. Change the list in index.html and this date to show it again after the next update.
-const BERITA = "2027-01-01b";
-const bukaBerita = () => { $("berita").showModal(); $("beritaIsi").scrollTop = 0; };
+const BERITA = "2027-01-01c";
+const bukaBerita = () => { tangga($("beritaPangkat")); $("berita").showModal(); $("beritaIsi").scrollTop = 0; };
 $("beritaBtn").onclick = () => { BUNYI.tekan(); bukaBerita(); }; $("beritaTutup").onclick = () => { BUNYI.tekan(); $("berita").close(); };
 $("berita").onclick = e => { if (e.target === $("berita")) { const r = $("berita").getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $("berita").close(); } }; // a tap outside also closes it
 $("berita").addEventListener("close", () => { data.berita = BERITA; simpanTempatan(); });
 
 /* ---------- ranking ---------- */
 const TAB = [["semua", "All"], ["hf4", "Daily F4"], ["hf5", "Daily F5"], ["f4", "Form 4"], ["f5", "Form 5"], ["campur", "Mixed"]]; let rank = null, rankMasa = 0, rankSibuk = null, tabKini = "semua";
+// Places gained today, shown beside the name. The server sends nothing for anyone who has not gone up.
+const naikTanda = n => { const e = el("small", "▲" + n, "naik"); e.title = `Up ${n} today`; e.setAttribute("aria-label", `up ${n} today`); return e; };
 function lukisRank() {
   if (rank && !rank.senarai[tabKini]) tabKini = "semua"; $("rankTab").replaceChildren(...TAB.filter(([k]) => !rank || rank.senarai[k]).map(([k, n]) => { const b = el("button", n, "butang"); b.type = "button"; b.setAttribute("aria-pressed", k === tabKini); b.onclick = () => { BUNYI.tekan(); tabKini = k; lukisRank(); }; return b; }));
   $("rankMasuk").hidden = !!data.token; const isi = $("rankIsi"); isi.replaceChildren(); $("rankLagi").hidden = true; if (!rank) return;
-  const s = rank.senarai[tabKini], me = rank.saya[tabKini], baris = (n, nama, b, aku) => { const l = el("li", null, aku ? "aku" : ""); l.append(el("b", n), el("span", nama + (aku ? " (you)" : "")), el("em", tabKini[0] === "h" ? b : b + " ★")); return l; };
-  $("rankBil").textContent = tabKini[0] === "h" ? (`${s.length} ${s.length === 1 ? "player" : "players"} today, in points`) : `${s.length} ${s.length === 1 ? "player" : "players"} in the ranking`;
+  const bintangSemua = new Map(rank.senarai.semua);
+  const s = rank.senarai[tabKini], me = rank.saya[tabKini], baris = (n, nama, b, aku, naik) => { const l = el("li", null, aku ? "aku" : ""), sp = el("span", nama + (aku ? " (you)" : "")); if (naik) sp.append(" ", naikTanda(naik)); const bs = bintangSemua.get(nama); if (bs) sp.append(pangkat(bs)); l.append(el("b", n), bs ? lambang(pangkatKe(bs)) : el("i"), sp, el("em", tabKini[0] === "h" ? b : b + " ★")); return l; };
+  $("rankBil").textContent = tabKini[0] === "h" ? (`${s.length} ${s.length === 1 ? "player" : "players"} today, in points`) : `${s.length} ${s.length === 1 ? "player" : "players"}${s.some(r => r[2]) ? ", ▲ up today" : " in the ranking"}`;
   if (!s.length) return isi.append(el("li", tabKini[0] === "h" ? "No one yet today. Fight the Daily Boss to be first." : "No one here yet. Win a level to be first.", "tiada"));
-  s.forEach(([nama, b], i) => isi.append(baris(i + 1, nama, b, me?.[0] === i + 1)));
-  if (me && me[0] > s.length) isi.append(baris(me[0], data.nama, me[1], true));
+  s.forEach(([nama, b, naik], i) => isi.append(baris(i + 1, nama, b, me?.[0] === i + 1, naik)));
+  if (me && me[0] > s.length) isi.append(baris(me[0], data.nama, me[1], true, me[2]));
   isi.scrollTop = 0; tandaSkrol();
 }
 // "Scroll for more" shows only while there are names below the visible part of the list.
 function tandaSkrol() { const i = $("rankIsi"), b = $("rankLagi"); b.hidden = true; b.hidden = i.scrollHeight <= i.clientHeight + 4; b.toggleAttribute("data-tamat", i.scrollTop + i.clientHeight >= i.scrollHeight - 4); }
+$("tanggaBtn").onclick = () => {
+  BUNYI.tekan(); const n = jumlah("f4") + jumlah("f5") + jumlah("campur"), i = pangkatKe(n); tangga($("tanggaSenarai"), data.token ? i : -1);
+  $("tanggaTeks").textContent = !data.token ? "Collect stars to earn a higher rank." : i === 6 ? `You have ${n} ★. You reached the highest rank.` : `You have ${n} ★. ${(i + 1) * 100 - n} more to reach ${PANGKAT[i + 1]}.`;
+  $("tangga").showModal(); $("tanggaIsi").scrollTop = 0;
+};
+$("tanggaTutup").onclick = () => { BUNYI.tekan(); $("tangga").close(); };
 $("rankIsi").addEventListener("scroll", tandaSkrol, { passive: true }); addEventListener("resize", () => $("rank").open && tandaSkrol());
 $("rankLagi").onclick = () => $("rankIsi").scrollBy({ top: $("rankIsi").clientHeight * .8, behavior: "smooth" });
 const ambilRank = () => rankSibuk ||= (async () => { try { if (data.belumHantar) await hantar(); const t = data.token, j = await api({ aksi: "ranking", token: t }); if (t === data.token) { rank = j; rankMasa = Date.now(); } } finally { rankSibuk = null; } })();
 // Small ranking on the first page: the top three, plus the player's own place. Fetched again only when it is over two minutes old.
 function lukisKecil(gagal) {
-  const k = $("rankBtn"), s = rank?.senarai.semua || [], me = rank?.saya.semua, baris = (n, nama, b, aku) => { const l = el("span", null, aku ? "aku" : ""); l.append(el("b", n), el("i", nama), el("em", b + " ★")); return l; };
+  const k = $("rankBtn"), s = rank?.senarai.semua || [], me = rank?.saya.semua, baris = (n, nama, b, aku, naik) => { const l = el("span", null, aku ? "aku" : ""), i = el("i", nama); if (naik) i.append(" ", naikTanda(naik)); l.append(el("b", n), i, el("em", b + " ★")); return l; };
   k.replaceChildren(el("b", "Ranking")); if (!s.length) return k.append(el("span", rank ? "No one here yet. Win a level to be first." : gagal ? "Can't load. Tap to try again." : "Loading...", "tiada"));
-  s.slice(0, 3).forEach(([nama, b], i) => k.append(baris(i + 1, nama, b, me?.[0] === i + 1))); if (me && me[0] > 3) k.append(baris(me[0], data.nama, me[1], true));
+  s.slice(0, 3).forEach(([nama, b, naik], i) => k.append(baris(i + 1, nama, b, me?.[0] === i + 1, naik))); if (me && me[0] > 3) k.append(baris(me[0], data.nama, me[1], true, me[2]));
 }
 let sediaRank = false;
 async function rankKecil() {
