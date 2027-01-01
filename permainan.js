@@ -100,9 +100,13 @@ try { const a = await import("./adegan.js?v=5"); await a.sedia(k => { $("muatBar
 const ukurPanel = () => { const k = $("panel").getBoundingClientRect(); k.width ? adegan.ruang(k.top, k.left) : adegan.ruang(0, 0); };
 new ResizeObserver(ukurPanel).observe($("panel")); addEventListener("resize", ukurPanel);
 
+/* ---------- kalkulator FZCalc (game tetap jalan tanpanya) ---------- */
+let fz = { tutup() {}, sedia() {} };
+try { fz = (await import("./fzcalc.js?v=6")).buatFZ({ panel: $("panel"), soalan: $("soalan"), butang: $("fzBtn") }); } catch (e) { console.warn("Running without FZCalc:", e); $("fzBtn").hidden = true; }
+
 /* ---------- skrin ---------- */
 let sesi = 0, modKini = "f4";
-function tunjuk(id) { ["menu", "pilih", "peta", "hud"].forEach(s => $(s).hidden = s !== id); $("sepanduk").className = ""; }
+function tunjuk(id) { fz.tutup(); ["menu", "pilih", "peta", "hud"].forEach(s => $(s).hidden = s !== id); $("sepanduk").className = ""; }
 const jumlah = m => [...data.kemajuan[m]].reduce((a, b) => a + +b, 0);
 const teksBintang = n => "★".repeat(n) + "☆".repeat(3 - n);
 function lukisAkaun() {
@@ -201,6 +205,7 @@ function lukisHp(L) {
 }
 function dwi(tag, bm, en, kelas) { const e = el(tag, bm, kelas); if (en && en !== bm) { const s = el("small", en); s.lang = "en"; e.append(s); } return e; }
 function tanya(L, s) {
+  fz.sedia(true);
   const t = TAHAP[L.lv][Math.min(L.betul, TAHAP[L.lv].length - 1)], q = pilihSoalan(L.bab, t, L.guna);
   B.tumpu(true); B.degup(L.hp <= 30); $("panel").hidden = false; $("panel").className = "tetingkap"; $("maklum").replaceChildren(); $("maklum").className = "";
   $("nombor").replaceChildren(el("span", L.bab.length > 1 ? `Form ${q.bab[1]}, ${BAB[q.bab]}` : BAB[q.bab]), el("b", `${NAMA_TAHAP[t]}, ${KUASA[t]} damage`, "t" + t));
@@ -209,7 +214,7 @@ function tanya(L, s) {
 }
 async function jawab(L, s, q, btn, t) {
   if (s !== sesi) return;
-  const benar = btn.dataset.i === "0", panel = $("panel");
+  const benar = btn.dataset.i === "0", panel = $("panel"); fz.sedia(false);
   [...$("jawab").children].forEach(b => { b.disabled = true; b.classList.add(b.dataset.i === "0" ? "betul" : b === btn ? "salah" : "pudar"); });
   BUNYI[benar ? "betul" : "salah"](); B.degup(false);
   const mk = $("maklum"); mk.className = benar ? "" : "x";
