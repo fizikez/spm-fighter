@@ -249,7 +249,8 @@ export function buatAdegan(canvas) {
     },
     // tier 1: two-hit combo. tier 2: leaping slam. tier 3: chapter spell. genting adds a flurry.
     async serang(tahap, genting, kena) {
-      gayaH = "serang"; const W0 = tema.aksen, zS = M.z + 2.05; H.tubuh.position.y = -1.5; let ke = 0; const hit = n => () => kena(ke++, n);
+      gayaH = "serang"; const W0 = genting > 1 ? 0xffc23d : tema.aksen, // a full combo turns every effect gold
+         zS = M.z + 2.05; H.tubuh.position.y = -1.5; let ke = 0; const hit = n => () => kena(ke++, n);
       if (tahap === 3) {
         const h = hit(genting ? 5 : 4), bl = bulatan(0, 0, 2.3, W0), b2 = bulatan(0, M.z, 3.1, W0); mod = "seru"; kLaju = 4.2; gelapS = 1; kesan("seru", { kuat: .8, ragam: 0 });
         H.main([[.32, P.hadap], [.75, P.hadap], [1.1, P.seru], [1.5, P.seru]]); const hl = kilau(W0, .1, .9); fx.add(hl);

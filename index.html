@@ -40,8 +40,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emas);outline-o
 #rankBtn>b{display:flex;justify-content:space-between;font:400 16px/1.2 var(--tajuk);color:var(--emas);margin-bottom:3px}#rankBtn>b::after{content:"›";font-size:18px;line-height:1}
 #rankBtn span{display:grid;grid-template-columns:18px 1fr auto;gap:4px}#rankBtn span.tiada{display:block;color:var(--redup)}#rankBtn i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rankBtn em{font-style:normal;color:var(--emas);font-variant-numeric:tabular-nums}#rankBtn .aku{color:#ffe59c;font-weight:700}
 #rank[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 28px)}
-#rankTab{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}#rankTab button{padding-inline:2px;font-size:14px}#rankTab [aria-pressed=true]{background:var(--emas);color:#10132e}
-#rankIsi{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y}#rank{--br:clamp(28px,calc((100dvh - 392px)/10),42px)}#rank #rankIsi{max-height:calc(var(--br)*10)}#rank #rankIsi li:not(.tiada){min-height:var(--br);line-height:1.2}#rank>*{flex:none}#rank>#rankIsi{flex:0 1 auto}
+#rankTab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}#rankTab button{padding-inline:2px;font-size:14px}#rankTab [aria-pressed=true]{background:var(--emas);color:#10132e}
+#rankIsi{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y}#rank{--br:clamp(28px,calc((100dvh - 446px)/10),42px)}#rank #rankIsi{max-height:calc(var(--br)*10)}#rank #rankIsi li:not(.tiada){min-height:var(--br);line-height:1.2}#rank>*{flex:none}#rank>#rankIsi{flex:0 1 auto}
 #rankLagi{min-height:36px;margin-top:4px;padding:0;border:0;background:none;color:var(--emas);font-size:14px}#rankLagi[data-tamat]{visibility:hidden}
 @media(max-height:500px) and (min-width:600px){#rank{--br:clamp(26px,calc((100dvh - 98px)/10),42px);width:min(760px,calc(100vw - 28px));padding:14px 18px}#rank #rankIsi li{font-size:16px}#rank[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto auto 1fr auto;gap:0 20px;height:calc(100dvh - 24px)}#rank>*{grid-column:1}#rankTab{grid-template-columns:1fr 1fr}#rankTab button{min-height:44px;padding-block:4px}#rank>.tindakan{grid-row:4/6;align-self:end}#rank>#rankIsi{grid-column:2;grid-row:1/5}#rank>#rankLagi{grid-column:2;grid-row:5}}
 #rankIsi li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;min-height:42px;padding:0 10px;border-bottom:1px solid rgba(223,231,255,.16)}
@@ -144,6 +144,14 @@ dialog p{color:#dbe3ff}
 .ralat{color:#ffb3ba!important;min-height:1.5em;margin-top:8px;font-size:15px}
 .tindakan{display:grid;gap:9px;margin-top:14px}
 .bintang{font-size:42px;color:var(--emas);letter-spacing:.08em}
+#khas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}#khas .butang{display:grid;text-align:left;min-height:54px;padding:6px 12px;line-height:1.2}#khas b{font:400 18px/1.2 var(--tajuk)}#khas small{font-size:13px;color:var(--redup)}#harianBtn{border-color:#ef5a50;background:rgba(92,14,18,.72)}#harianBtn:hover{background:rgba(140,26,30,.8)}#harianBtn small{color:#ffd0cb}#khas :disabled{cursor:default;opacity:.55}
+.kuasa{flex-wrap:wrap;justify-content:flex-end;max-width:128px}.kuasa span{flex-basis:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.kuasa b{width:14px;height:14px}.kuasa.penuh span{color:var(--emas);font-weight:700}.kuasa.penuh b{box-shadow:0 0 8px var(--emas)}
+@media(max-height:720px) and (max-width:599px){#rank{--br:28px;padding:14px 18px}#rank h2{font-size:24px;margin-bottom:2px}#rankTab{margin:8px 0}#rankTab button{min-height:40px;padding-block:2px}#rank .tindakan{margin-top:6px;gap:6px}#rank .tindakan .butang{min-height:44px;padding-block:4px}#rankLagi{min-height:32px;margin-top:0}}
+#beritaBtn{min-height:32px;padding:0 10px;border:0;background:none;color:var(--emas);text-shadow:inherit;text-decoration:underline;text-underline-offset:3px}
+#berita{width:min(330px,calc(100vw - 40px));max-height:calc(100dvh - 24px);overflow-y:auto}#berita h2{margin:0 40px 10px 0}#berita ul{list-style:none;margin:0;padding:0}#berita li{padding:10px 0;border-top:1px solid rgba(223,231,255,.2);font-size:18px}#beritaTutup{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1}
+@media(max-height:500px){#berita{padding:14px 20px}#berita li{padding:7px 0}}
+#hasilBintang{font-variant-numeric:tabular-nums;line-height:1.2}
+.angka.combo{font-size:34px;color:#fff;white-space:nowrap}.angka.combo.penuh{font-size:42px;color:var(--emas)}
 @media(min-width:700px){.jawab{grid-template-columns:1fr 1fr}}
 @media(max-height:620px){#soalan{font-size:17px;margin-bottom:8px}.jawab{grid-template-columns:1fr 1fr;gap:6px}.jawab button{min-height:46px;padding-block:6px}h1{font-size:46px}.status{padding-bottom:6px;margin-bottom:6px}}
 @media(max-height:500px) and (min-width:600px){#giliran{margin-left:0;width:calc(48% - 10px)}#pusingan{right:52%}#maklum{margin-top:6px;gap:6px}#maklum p{font-size:14px}#maklum button{min-height:44px;padding-block:6px}#panel{padding:8px 12px 10px}#soalan{font-size:15px;line-height:1.25}#soalan small{font-size:13px;margin-top:2px}.jawab button{font-size:14px;line-height:1.2;padding-block:5px;min-height:44px}.jawab small{font-size:12px}#maklum,#maklum small{font-size:13px}.barAtas{width:calc(48% - 10px);margin:0}#panel{position:absolute;right:14px;top:14px;max-height:calc(100% - 28px);width:51%;overflow-y:auto}#menu,#pilih{flex-direction:row;gap:20px}#menu header,#pilih header{flex:1}.pilih{flex:1.2}.mod{min-height:54px;padding-block:7px}#sepanduk{right:52%}}
@@ -167,7 +175,7 @@ dialog p{color:#dbe3ff}
 #peta{padding:18px var(--tepi)}.atas{position:sticky;top:-18px;z-index:2;margin:-18px calc(var(--tepi)*-1) 10px;padding:18px var(--tepi) 12px;background:#10152a;max-width:none}.nod button{max-height:72px}
 .barAtas,#giliran{transition:width .28s ease-out}body:has(#fz:not(.sorok)) :is(.barAtas,#giliran){width:calc(100vw - 436px);margin-inline:0 auto}
 #panel{position:fixed;left:16px;bottom:16px;width:min(900px,calc(100vw - 438px));max-height:calc(100dvh - 110px);margin:0;padding:12px 18px 16px;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 18px}#panel[hidden]{display:none}
-#panel>*{grid-column:1/-1;order:3}#panel .status{grid-column:1;order:1;border:0;padding:0;margin:0}#panel #fzBtn{grid-column:2;order:2;margin:0;align-self:center}#panel.aksi .status{grid-column:1/-1}
+#panel>*{grid-column:1/-1;order:3}#panel .status{grid-column:1;order:1;border:0;padding:0;margin:0}#panel #alat{grid-column:2;order:2;align-self:center}#panel #alat .butang{margin:0}#panel.aksi .status{grid-column:1/-1}
 #nombor{font-size:14px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(223,231,255,.25)}#soalan{font-size:clamp(19px,1.75vw,24px);margin:4px 0 12px}#soalan small{font-size:clamp(15px,1.3vw,18px);margin-top:3px}
 .jawab{grid-template-columns:1fr 1fr;gap:9px}.jawab button{min-height:60px;font-size:clamp(16px,1.35vw,19px);line-height:1.25}.jawab small{font-size:clamp(14px,1.1vw,16px)}
 #maklum:not(:empty){margin-top:12px;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:center}#panel.aksi #maklum:not(:empty){grid-template-columns:minmax(0,1fr)}
@@ -194,10 +202,11 @@ dialog p{color:#dbe3ff}
   <nav id="ikut" aria-label="Follow Sir Berg"><a href="https://www.threads.com/@mirulberg" target="_blank" rel="noopener" aria-label="Follow Sir Berg on Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a><a href="https://www.tiktok.com/@sirbergfizik" target="_blank" rel="noopener" aria-label="Follow Sir Berg on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></nav>
   <header><h1 aria-label="SPM Fighter"><span>SPM</span><span>Fighter</span></h1><p>Physics Edition</p></header>
   <div class="tetingkap pilih" id="menuPanel">
+    <div id="khas"><button class="butang" id="harianBtn" type="button"><b>Daily Boss</b><small id="harianTeks"></small></button><button class="butang" id="ulangBtn" type="button"><b>My Mistakes</b><small id="ulangTeks"></small></button></div>
     <div id="modSenarai"></div>
     <div class="akaun"><div><span id="heroTeks"></span><span id="akaunTeks"></span></div><button class="butang" id="heroBtn">Change hero</button><button class="butang" id="akaunBtn" hidden></button></div>
   </div>
-  <footer id="kredit"><span>Created and developed by Sir Berg</span></footer>
+  <footer id="kredit"><span>Created and developed by Sir Berg</span><button type="button" id="beritaBtn">What's new</button></footer>
 </main>
 
 <section id="pilih" class="skrin" hidden>
@@ -231,10 +240,10 @@ dialog p{color:#dbe3ff}
   <div class="tetingkap" id="panel" hidden>
     <div class="status">
       <div><div class="baris"><span class="nama" id="heroNama">Hero</span><span class="hp" id="heroHp"></span></div><div class="bar" id="heroBar"><i></i></div></div>
-      <div class="kuasa" id="kuasa"><span>Limit</span><b></b><b></b><b></b></div>
+      <div class="kuasa" id="kuasa"><span>Combo</span><b></b><b></b><b></b><b></b><b></b></div>
     </div>
     <div id="nombor"></div>
-    <button class="butang" id="fzBtn" type="button" aria-expanded="false"><svg viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M6 6h8M6 11h.1M10 11h.1M14 11h.1M6 16h.1M10 16h.1M14 16h.1"/></svg><span>FZCalc</span></button>
+    <div id="alat"><button class="butang" id="fzBtn" type="button" aria-expanded="false"><svg viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M6 6h8M6 11h.1M10 11h.1M14 11h.1M6 16h.1M10 16h.1M14 16h.1"/></svg><span>FZCalc</span></button><button class="butang" id="rumusBtn" type="button" aria-expanded="false" hidden><i aria-hidden="true">ƒ</i><span>Formula</span></button></div>
     <div id="soalan" lang="ms"></div>
     <div class="jawab" id="jawab" lang="ms"></div>
     <div id="maklum" aria-live="polite" lang="ms"></div>
@@ -247,10 +256,11 @@ dialog p{color:#dbe3ff}
 <div id="silau"></div>
 
 <dialog class="tetingkap" id="hasil"><h2 id="hasilTajuk"></h2><div class="bintang" id="hasilBintang"></div><p id="hasilTeks"></p><div class="tindakan" id="hasilBtn"></div></dialog>
+<dialog class="tetingkap" id="berita" aria-labelledby="beritaTajuk"><button type="button" id="beritaTutup" aria-label="Close">×</button><h2 id="beritaTajuk">What's New</h2><ul><li>FZCalc calculator</li><li>Formula</li><li>Daily Boss</li><li>Combo</li><li>My Mistakes</li></ul></dialog>
 <dialog class="tetingkap" id="rank"><h2>Ranking</h2><p id="rankBil" aria-live="polite"></p><div id="rankTab"></div><ol id="rankIsi" tabindex="0" aria-label="Ranking list"></ol><button type="button" id="rankLagi" hidden>Scroll for more ▾</button><div class="tindakan"><button class="butang utama" type="button" id="rankMasuk">Log in to join the ranking</button><button class="butang" type="button" id="rankTutup">Close</button></div></dialog>
 
 <script src="config.js"></script>
 <script src="soalan.js"></script>
-<script type="module" src="permainan.js?v=9"></script>
+<script type="module" src="permainan.js?v=10"></script>
 </body>
 </html>
