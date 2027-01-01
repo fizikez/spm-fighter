@@ -31,10 +31,9 @@ position:fixed;z-index:6;left:50%;bottom:0;width:min(430px,100vw);max-height:100
 #fzBtn{justify-self:start;align-self:flex-start;flex:none;display:flex;gap:8px;align-items:center;min-height:44px;padding:4px 14px;margin:6px 0;border-color:#d0573f;font-size:15px}#fzBtn:disabled{opacity:.45;cursor:default}#fzBtn svg{width:18px;height:20px;fill:none;stroke:#ffc35c;stroke-width:2;stroke-linecap:round}#panel.aksi #fzBtn{display:none}@media(max-height:760px){#panel #fzBtn{min-height:40px;margin:2px 0}}
 #hud>#fzBtn{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:14px;margin:0;background:rgba(18,5,8,.88)}#hud:has(#panel[hidden])>#fzBtn,#hud:has(#panel.aksi)>#fzBtn{display:none}
 @media(max-height:860px){#fz{--hf:29px;--hd:37px;--lcd:94px}}@media(max-height:740px){#fz{--hf:25px;--hd:32px;--lcd:86px}}@media(max-height:640px){#fz{--hf:20.5px;--hd:26px;--lcd:72px}#fzBadan{padding-top:6px}#fzSoal{font-size:15px;padding:6px 12px}}@media(max-height:580px) and (max-width:599px){#fz{--hf:20px;--hd:25px;--lcd:64px;gap:4px}#fz .k small{height:11px;line-height:11px}}
-@media (min-width:900px) and (min-height:501px) and (min-aspect-ratio:11/10){#fz{left:auto;right:calc(var(--lajur) + 16px);bottom:14px;width:390px;max-height:calc(100dvh - 24px);translate:none}#fzBadan{border-bottom:1px solid var(--tepi);border-radius:16px}#fz.sorok{transform:translateY(40px) scale(.96)}#fzSoal{margin:0}#panel.aksi #fzBtn{display:flex}}
+@media (min-width:900px) and (min-height:501px) and (min-aspect-ratio:11/10){#fz{left:auto;right:16px;bottom:16px;width:390px;max-height:calc(100dvh - 24px);translate:none}#fzBadan{border-bottom:1px solid var(--tepi);border-radius:16px}#fz.sorok{transform:translateY(40px) scale(.96)}#fzSoal{margin:0}}
 @media(max-height:500px) and (min-width:600px){#fz{--hf:23px;--hd:40px;--lcd:74px;width:min(860px,100vw - 16px)}#fzBadan{display:grid;grid-template-columns:1.15fr 1fr;gap:0 16px;padding:7px 14px 9px}#fzKiri{grid-column:1}#fzKanan{grid-column:2;align-self:end}#fzSoal{min-height:0;max-height:62px;padding:5px 13px;font-size:15px}#fzSoal small{font-size:13px;margin:0}#fz{gap:4px}}
 @media(max-height:350px) and (min-width:600px){#fz{--hf:21px;--hd:34px;--lcd:68px}#fzSoal{max-height:32px}}
-@media (min-width:900px) and (min-height:761px) and (max-height:860px) and (min-aspect-ratio:11/10){#panel .jawab button{padding-block:6px;min-height:50px}#panel .jawab,#panel.aksi .jawab{gap:6px}#panel #fzBtn{min-height:40px;margin:3px 0 0}#panel #soalan,#panel.aksi #soalan{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){#fz{transition:none}#fz .kur{animation:none}}`;
 
 // label, [shift label, shift action], [alpha label, alpha action], action, class, spoken name
@@ -53,7 +52,7 @@ for (const o of ["+", "−", "×", "÷", "="]) TEKS[o] = `<span class="op">${o}<
 const kos = n => Array.from({ length: n }, () => []);
 const akar = '<svg viewBox="0 0 10 20" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.5"><path vector-effect="non-scaling-stroke" d="M0 12l2.5-1.5L6 20 10 0"/></svg>';
 
-export function buatFZ({ panel, soalan, butang }) {
+export function buatFZ({ panel, soalan, butang, tukar = () => {} }) {
   const gaya = document.createElement("style"); gaya.textContent = CSS; document.head.append(gaya);
   const papan = (x, kelas) => `<div class="br ${kelas}">${x.map(k => k === "dp" ? '<div class="dp"><button type="button" data-k="atas" aria-label="Up">▲</button><button type="button" data-k="kiri" aria-label="Left">◀</button><button type="button" data-k="kanan" aria-label="Right">▶</button><button type="button" data-k="bawah" aria-label="Down">▼</button></div>' : `<div class="k"><small aria-hidden="true"><span>${k.s ? k.s[0] : ""}</span><em>${k.al ? k.al[0] : ""}</em></small><button type="button" class="${k.c}" data-k="${k.a}"${k.s ? ` data-s="${k.s[1]}"` : ""}${k.al ? ` data-a="${k.al[1]}"` : ""}${k.n ? ` aria-label="${k.n}"` : ""}>${k.l}</button></div>`).join("")}</div>`;
   const E = document.createElement("section"); E.id = "fz"; E.className = "sorok"; E.setAttribute("aria-label", "FZCalc calculator"); E.inert = true;
@@ -217,7 +216,7 @@ export function buatFZ({ panel, soalan, butang }) {
   const buka = () => !E.classList.contains("sorok");
   const salin = () => $("fzSoal").replaceChildren(...[...soalan.childNodes].map(n => n.cloneNode(true)));
   new MutationObserver(salin).observe(soalan, { childList: true, subtree: true, characterData: true });
-  function tetap(b) { E.classList.toggle("sorok", !b); E.inert = !b; butang.setAttribute("aria-expanded", b); butang.querySelector("span").textContent = b ? "Hide FZCalc" : "FZCalc"; if (b) { salin(); papar(); } }
+  function tetap(b) { E.classList.toggle("sorok", !b); E.inert = !b; butang.setAttribute("aria-expanded", b); butang.querySelector("span").textContent = b ? "Hide FZCalc" : "FZCalc"; if (b) { salin(); papar(); } tukar(); }
   const tutup = () => { if (!buka()) return; const f = E.contains(document.activeElement); tetap(false); if (f && butang.offsetParent) butang.focus({ preventScroll: true }); };
   // On a phone held sideways the question box has no room for the button, so it moves to the corner of the scene.
   const telMelintang = matchMedia("(max-height:500px) and (min-width:600px)"), rumah = butang.nextSibling, asalRumah = butang.parentNode, susun = () => telMelintang.matches ? panel.parentNode.append(butang) : asalRumah.insertBefore(butang, rumah);
