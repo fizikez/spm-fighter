@@ -386,8 +386,7 @@ function lukisRank() {
   if (rank && !rank.senarai[tabKini]) tabKini = "semua"; $("rankTab").replaceChildren(...TAB.filter(([k]) => !rank || rank.senarai[k]).map(([k, n]) => { const b = el("button", n, "butang"); b.type = "button"; b.setAttribute("aria-pressed", k === tabKini); b.onclick = () => { BUNYI.tekan(); tabKini = k; lukisRank(); }; return b; }));
   $("rankMasuk").hidden = !!data.token; const isi = $("rankIsi"); isi.replaceChildren(); $("rankLagi").hidden = true; if (!rank) return;
   const s = rank.senarai[tabKini], me = rank.saya[tabKini], baris = (n, nama, b, aku) => { const l = el("li", null, aku ? "aku" : ""); l.append(el("b", n), el("span", nama + (aku ? " (you)" : "")), el("em", tabKini[0] === "h" ? b : b + " ★")); return l; };
-  // The server sends at most 20 names, so a full list is called the top 20.
-  $("rankBil").textContent = tabKini[0] === "h" ? (s.length >= 20 ? "Today's top 20, in points" : `${s.length} ${s.length === 1 ? "player" : "players"} today, in points`) : s.length >= 20 ? "Top 20 players" : `${s.length} ${s.length === 1 ? "player" : "players"} in the ranking`;
+  $("rankBil").textContent = tabKini[0] === "h" ? (`${s.length} ${s.length === 1 ? "player" : "players"} today, in points`) : `${s.length} ${s.length === 1 ? "player" : "players"} in the ranking`;
   if (!s.length) return isi.append(el("li", tabKini[0] === "h" ? "No one yet today. Fight the Daily Boss to be first." : "No one here yet. Win a level to be first.", "tiada"));
   s.forEach(([nama, b], i) => isi.append(baris(i + 1, nama, b, me?.[0] === i + 1)));
   if (me && me[0] > s.length) isi.append(baris(me[0], data.nama, me[1], true));
