@@ -148,8 +148,9 @@ dialog p{color:#dbe3ff}
 .kuasa{flex-wrap:wrap;justify-content:flex-end;max-width:128px}.kuasa span{flex-basis:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.kuasa b{width:14px;height:14px}.kuasa.penuh span{color:var(--emas);font-weight:700}.kuasa.penuh b{box-shadow:0 0 8px var(--emas)}
 @media(max-height:720px) and (max-width:599px){#rank{--br:28px;padding:14px 18px}#rank h2{font-size:24px;margin-bottom:2px}#rankTab{margin:8px 0}#rankTab button{min-height:40px;padding-block:2px}#rank .tindakan{margin-top:6px;gap:6px}#rank .tindakan .butang{min-height:44px;padding-block:4px}#rankLagi{min-height:32px;margin-top:0}}
 #beritaBtn{min-height:32px;padding:0 10px;border:0;background:none;color:var(--emas);text-shadow:inherit;text-decoration:underline;text-underline-offset:3px}
-#berita{width:min(330px,calc(100vw - 40px));max-height:calc(100dvh - 24px);overflow-y:auto}#berita h2{margin:0 40px 10px 0}#berita ul{list-style:none;margin:0;padding:0}#berita li{padding:10px 0;border-top:1px solid rgba(223,231,255,.2);font-size:18px}#beritaTutup{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1}
-@media(max-height:500px){#berita{padding:14px 20px}#berita li{padding:7px 0}}
+#berita{width:min(400px,calc(100vw - 32px));padding:20px 0 0 22px}#berita[open]{display:flex;flex-direction:column;max-height:min(620px,calc(100dvh - 40px))}#berita h2{flex:none;margin:0 62px 12px 0}#beritaTutup{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1}
+#beritaIsi{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 22px 18px 0;border-top:1px solid rgba(223,231,255,.25)}#beritaIsi h3{margin:14px 0 4px;font:400 20px/1.2 var(--tajuk);color:var(--emas)}#beritaIsi ul{margin:0;padding-left:20px}#beritaIsi li{margin:3px 0;font-size:16px;line-height:1.4;color:#e6ebff}
+@media(max-height:500px){#berita{width:min(560px,calc(100vw - 32px));padding-top:14px}#berita[open]{max-height:calc(100dvh - 24px)}#berita h2{margin-bottom:8px}#beritaTutup{top:4px}}
 #hasilBintang{font-variant-numeric:tabular-nums;line-height:1.2}
 .angka.combo{font-size:34px;color:#fff;white-space:nowrap}.angka.combo.penuh{font-size:42px;color:var(--emas)}
 @media(min-width:700px){.jawab{grid-template-columns:1fr 1fr}}
@@ -256,11 +257,17 @@ dialog p{color:#dbe3ff}
 <div id="silau"></div>
 
 <dialog class="tetingkap" id="hasil"><h2 id="hasilTajuk"></h2><div class="bintang" id="hasilBintang"></div><p id="hasilTeks"></p><div class="tindakan" id="hasilBtn"></div></dialog>
-<dialog class="tetingkap" id="berita" aria-labelledby="beritaTajuk"><button type="button" id="beritaTutup" aria-label="Close">×</button><h2 id="beritaTajuk">What's New</h2><ul><li>FZCalc calculator</li><li>Formula</li><li>Daily Boss</li><li>Combo</li><li>My Mistakes</li></ul></dialog>
+<dialog class="tetingkap" id="berita" aria-labelledby="beritaTajuk"><button type="button" id="beritaTutup" aria-label="Close">×</button><h2 id="beritaTajuk">What's New</h2><div id="beritaIsi" tabindex="0" role="region" aria-labelledby="beritaTajuk">
+<h3>Calculator</h3><ul><li>Helps you work out the answer without leaving the game.</li><li>Tap FZCalc during any question.</li></ul>
+<h3>Formula</h3><ul><li>Helps you remember which formula to use.</li><li>Shows what each symbol means and its unit.</li></ul>
+<h3>Daily Boss</h3><ul><li>Helps you revise a little every day with 5 new questions.</li><li>Choose Form 4 or Form 5, then compete in the daily ranking.</li></ul>
+<h3>Combo</h3><ul><li>Rewards you for answering carefully.</li><li>The more you get right in a row, the stronger your attack.</li></ul>
+<h3>My Mistakes</h3><ul><li>Helps you improve on the questions you got wrong.</li><li>Each one stays there until you answer it correctly.</li></ul>
+</div></dialog>
 <dialog class="tetingkap" id="rank"><h2>Ranking</h2><p id="rankBil" aria-live="polite"></p><div id="rankTab"></div><ol id="rankIsi" tabindex="0" aria-label="Ranking list"></ol><button type="button" id="rankLagi" hidden>Scroll for more ▾</button><div class="tindakan"><button class="butang utama" type="button" id="rankMasuk">Log in to join the ranking</button><button class="butang" type="button" id="rankTutup">Close</button></div></dialog>
 
 <script src="config.js"></script>
 <script src="soalan.js"></script>
-<script type="module" src="permainan.js?v=10"></script>
+<script type="module" src="permainan.js?v=11"></script>
 </body>
 </html>

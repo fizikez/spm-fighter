@@ -374,8 +374,8 @@ $("akaunBtn").onclick = async () => {
 
 /* ---------- what's new ---------- */
 // Shown once on each device. Change the list in index.html and this date to show it again after the next update.
-const BERITA = "2027-01-01";
-const bukaBerita = () => { $("berita").showModal(); $("berita").scrollTop = 0; };
+const BERITA = "2027-01-01b";
+const bukaBerita = () => { $("berita").showModal(); $("beritaIsi").scrollTop = 0; };
 $("beritaBtn").onclick = () => { BUNYI.tekan(); bukaBerita(); }; $("beritaTutup").onclick = () => { BUNYI.tekan(); $("berita").close(); };
 $("berita").onclick = e => { if (e.target === $("berita")) { const r = $("berita").getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $("berita").close(); } }; // a tap outside also closes it
 $("berita").addEventListener("close", () => { data.berita = BERITA; simpanTempatan(); });
