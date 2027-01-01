@@ -35,7 +35,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emas);outline-o
 #rankBtn span{display:grid;grid-template-columns:18px 1fr auto;gap:4px}#rankBtn span.tiada{display:block;color:var(--redup)}#rankBtn i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rankBtn em{font-style:normal;color:var(--emas);font-variant-numeric:tabular-nums}#rankBtn .aku{color:#ffe59c;font-weight:700}
 #rank[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 28px)}
 #rankTab{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}#rankTab button{padding-inline:2px;font-size:14px}#rankTab [aria-pressed=true]{background:var(--emas);color:#10132e}
-#rankIsi{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0}
+#rankIsi{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y}#rank{--br:clamp(28px,calc((100dvh - 392px)/10),42px)}#rank #rankIsi{max-height:calc(var(--br)*10)}#rank #rankIsi li:not(.tiada){min-height:var(--br);line-height:1.2}#rank>*{flex:none}#rank>#rankIsi{flex:0 1 auto}
+#rankLagi{min-height:36px;margin-top:4px;padding:0;border:0;background:none;color:var(--emas);font-size:14px}#rankLagi[data-tamat]{visibility:hidden}
+@media(max-height:500px) and (min-width:600px){#rank{--br:clamp(26px,calc((100dvh - 98px)/10),42px);width:min(760px,calc(100vw - 28px));padding:14px 18px}#rank #rankIsi li{font-size:16px}#rank[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto auto 1fr auto;gap:0 20px;height:calc(100dvh - 24px)}#rank>*{grid-column:1}#rankTab{grid-template-columns:1fr 1fr}#rankTab button{min-height:44px;padding-block:4px}#rank>.tindakan{grid-row:4/6;align-self:end}#rank>#rankIsi{grid-column:2;grid-row:1/5}#rank>#rankLagi{grid-column:2;grid-row:5}}
 #rankIsi li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;min-height:42px;padding:0 10px;border-bottom:1px solid rgba(223,231,255,.16)}
 #rankIsi li.tiada{display:block;padding-block:12px}#rankIsi span{overflow-wrap:anywhere}#rankIsi b,#rankIsi em{color:var(--emas);font-style:normal;font-variant-numeric:tabular-nums}#rankIsi li.aku{position:sticky;top:0;bottom:0;background:#3a3a4e}
 .bulat svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -239,10 +241,10 @@ dialog p{color:#dbe3ff}
 <div id="silau"></div>
 
 <dialog class="tetingkap" id="hasil"><h2 id="hasilTajuk"></h2><div class="bintang" id="hasilBintang"></div><p id="hasilTeks"></p><div class="tindakan" id="hasilBtn"></div></dialog>
-<dialog class="tetingkap" id="rank"><h2>Ranking</h2><p id="rankBil" aria-live="polite"></p><div id="rankTab"></div><ol id="rankIsi"></ol><div class="tindakan"><button class="butang utama" type="button" id="rankMasuk">Log in to join the ranking</button><button class="butang" type="button" id="rankTutup">Close</button></div></dialog>
+<dialog class="tetingkap" id="rank"><h2>Ranking</h2><p id="rankBil" aria-live="polite"></p><div id="rankTab"></div><ol id="rankIsi" tabindex="0" aria-label="Ranking list"></ol><button type="button" id="rankLagi" hidden>Scroll for more ▾</button><div class="tindakan"><button class="butang utama" type="button" id="rankMasuk">Log in to join the ranking</button><button class="butang" type="button" id="rankTutup">Close</button></div></dialog>
 
 <script src="config.js"></script>
 <script src="soalan.js"></script>
-<script type="module" src="permainan.js?v=7"></script>
+<script type="module" src="permainan.js?v=8"></script>
 </body>
 </html>

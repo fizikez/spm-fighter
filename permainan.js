@@ -277,13 +277,18 @@ $("akaunBtn").onclick = async () => {
 const TAB = [["semua", "All"], ["f4", "Form 4"], ["f5", "Form 5"], ["campur", "Mixed"]]; let rank = null, rankMasa = 0, rankSibuk = null, tabKini = "semua";
 function lukisRank() {
   $("rankTab").replaceChildren(...TAB.map(([k, n]) => { const b = el("button", n, "butang"); b.type = "button"; b.setAttribute("aria-pressed", k === tabKini); b.onclick = () => { BUNYI.tekan(); tabKini = k; lukisRank(); }; return b; }));
-  $("rankMasuk").hidden = !!data.token; const isi = $("rankIsi"); isi.replaceChildren(); if (!rank) return;
+  $("rankMasuk").hidden = !!data.token; const isi = $("rankIsi"); isi.replaceChildren(); $("rankLagi").hidden = true; if (!rank) return;
   $("rankBil").textContent = `${rank.pemain} ${rank.pemain === 1 ? "player" : "players"} so far, ${rank.hariIni} today`;
   const s = rank.senarai[tabKini], me = rank.saya[tabKini], baris = (n, nama, b, aku) => { const l = el("li", null, aku ? "aku" : ""); l.append(el("b", n), el("span", nama + (aku ? " (you)" : "")), el("em", b + " ★")); return l; };
   if (!s.length) return isi.append(el("li", "No one here yet. Win a level to be first.", "tiada"));
   s.forEach(([nama, b], i) => isi.append(baris(i + 1, nama, b, me?.[0] === i + 1)));
   if (me && me[0] > s.length) isi.append(baris(me[0], data.nama, me[1], true));
+  isi.scrollTop = 0; tandaSkrol();
 }
+// "Scroll for more" shows only while there are names below the visible part of the list.
+function tandaSkrol() { const i = $("rankIsi"), b = $("rankLagi"); b.hidden = false; b.hidden = i.scrollHeight <= i.clientHeight + 40; b.toggleAttribute("data-tamat", i.scrollTop + i.clientHeight >= i.scrollHeight - 4); }
+$("rankIsi").addEventListener("scroll", tandaSkrol, { passive: true }); addEventListener("resize", () => $("rank").open && tandaSkrol());
+$("rankLagi").onclick = () => $("rankIsi").scrollBy({ top: $("rankIsi").clientHeight * .8, behavior: "smooth" });
 const ambilRank = () => rankSibuk ||= (async () => { try { if (data.belumHantar) await hantar(); const t = data.token, j = await api({ aksi: "ranking", token: t }); if (t === data.token) { rank = j; rankMasa = Date.now(); } } finally { rankSibuk = null; } })();
 // Small ranking on the first page: the top three, plus the player's own place. Fetched again only when it is over two minutes old.
 function lukisKecil(gagal) {
