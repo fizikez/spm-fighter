@@ -144,6 +144,34 @@ dialog p{color:#dbe3ff}
 @media(max-height:500px) and (min-width:600px){#logo{width:96px;top:12px}#menu header{margin:0}#menu .pilih{align-self:flex-end;flex:none;width:48%;max-height:calc(100% - 36px);overflow-y:auto}#menu header{padding-top:100px}#menu h1{--s:92px}#menu header p{font-size:21px;margin-top:12px}#menu #pilihBorang{padding:9px 12px}#menu #pilihBorang .butang,#menu #pilihBorang input{min-height:44px;height:44px;padding-block:4px}#menu #pilihBorang label{margin-top:6px}#menu #pilihNota,#menu #pilihBorang .tindakan{margin-top:6px}#menu #pilihBorang .ralat{margin-top:4px}#kredit{position:absolute;left:14px;bottom:14px;width:calc(48% - 10px);margin:0}}
 @media(max-height:600px) and (max-width:599px){#menu .mod small{display:none}#menu .mod{min-height:48px;padding-block:6px}#kredit{margin-top:6px}}
 @media(max-height:660px) and (max-width:599px){#menu h1{--s:72px}#menu header{padding-top:106px}#menu header p{font-size:18px;margin-top:9px}}@media(max-height:660px){#masukKotak:has(#ralat:not(:empty)) #pilihNota{display:none}}@media(max-height:660px) and (max-width:599px){#menu:has(#pilihBorang #tanpaLog:not([hidden])) #kredit{display:none}}
+/* iPad landscape and laptops: the fight on the left, menus and questions in a column on the right. adegan.js uses the same query and column width. */
+@media(min-width:900px) and (min-height:501px) and (min-aspect-ratio:11/10){
+:root{--lajur:clamp(390px,40vw,580px);--tepi:clamp(18px,2.2vw,34px)}
+#menu,#pilih,#peta,#panel{left:auto;right:0;top:0;bottom:0;width:var(--lajur);max-width:none;border:0;border-left:1px solid rgba(214,196,150,.5);border-radius:0;background:linear-gradient(180deg,rgba(17,22,40,.9),rgba(7,9,19,.95));box-shadow:-18px 0 50px rgba(0,0,0,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
+#menu,#pilih{padding:18px var(--tepi)}
+#menu .tetingkap,#pilih .tetingkap{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#menu header{margin:auto 0;padding:66px 0 10px}#pilih header{margin-top:auto;padding:0}#pilih{justify-content:center;gap:18px}#pilih form{margin-bottom:auto}
+#menu h1{--s:clamp(92px,min(13vw,19vh),176px)}#menu header p{font-size:clamp(21px,2.5vw,32px);margin-top:calc(clamp(92px,min(13vw,19vh),176px)*.14)}
+#menu .pilih,#menu #pilihBorang,#pilih .pilih{max-width:460px;padding:0;flex:none}
+#menu .mod{min-height:clamp(56px,9vh,76px)}#menu .mod b{font-size:22px}#menu .mod small{font-size:14px}#menu .akaun{margin-top:8px;padding-top:12px}
+#kredit{margin-top:clamp(8px,2.5vh,26px)}
+#rankBtn{position:fixed;top:18px;left:18px;width:220px}#logo{top:20px;right:auto;left:var(--tepi);width:150px}#ikut{top:20px;right:calc(var(--tepi) + 50px)}#bunyiMenu{top:19px;right:var(--tepi)}
+#peta{padding:18px var(--tepi)}.atas{position:sticky;top:-18px;z-index:2;margin:-18px calc(var(--tepi)*-1) 10px;padding:18px var(--tepi) 12px;background:#10152a;max-width:none}.nod button{max-height:72px}
+.barAtas{width:calc(100vw - var(--lajur) - 36px);max-width:none;margin:0}.musuh{max-width:520px;margin:0 auto}
+#giliran{width:calc(100vw - var(--lajur) - 36px);margin:10px 0 auto}
+#panel{position:fixed;padding:24px var(--tepi);display:flex;flex-direction:column;overflow-y:auto;animation:masukSisi .35s ease-out}
+#panel .status{flex:none;padding-bottom:16px;margin-bottom:auto}#panel #maklum{flex:none;min-height:clamp(96px,17vh,150px);align-content:start;margin:14px 0 auto}
+#panel #nombor,#panel.aksi #nombor{display:flex;flex:none;font-size:14px;padding-top:14px}#panel #soalan,#panel.aksi #soalan{display:block;flex:none;font-size:clamp(20px,2vw,26px);margin:8px 0 18px}#soalan small{font-size:clamp(16px,1.4vw,19px);margin-top:6px}
+#panel .jawab,#panel.aksi .jawab{display:grid;flex:none;grid-template-columns:1fr;gap:10px}.jawab button{min-height:clamp(52px,8.4vh,72px);font-size:clamp(17px,1.5vw,20px)}.jawab small{font-size:15px}
+#panel.aksi .status{padding-bottom:16px;margin-bottom:auto;border-bottom:1px solid rgba(223,231,255,.25)}
+body:has(#panel[hidden]) :is(.barAtas,#giliran){width:100%}.barAtas,#giliran{transition:width .35s ease-out}
+body:has(#panel:not([hidden])) :is(#pusingan,#sepanduk){right:var(--lajur)}
+#hasil{margin-right:calc((var(--lajur) - min(420px,var(--lajur) - 28px))/2);width:min(420px,calc(var(--lajur) - 28px))}
+}
+@keyframes masukSisi{from{opacity:0;transform:translateX(50px)}}
+@media(min-width:900px) and (min-height:501px) and (min-aspect-ratio:11/10) and (max-height:640px){#menu header{padding-top:54px}#menu #pilihBorang label{margin-top:4px}}
+@media (min-width:900px) and (min-height:501px) and (min-aspect-ratio:11/10) and (max-height:760px){.jawab button{min-height:48px;padding-block:6px;font-size:16px;line-height:1.25}.jawab small{font-size:14px}#maklum p{font-size:15px}#maklum button{min-height:46px;padding-block:6px}#panel{padding-block:14px}#panel .jawab,#panel.aksi .jawab{gap:6px}#panel #maklum{min-height:84px;margin-top:9px;gap:7px}#panel #soalan,#panel.aksi #soalan{font-size:18px;margin-bottom:10px}#soalan small{font-size:15px}#panel .status{padding-bottom:9px}#panel #nombor,#panel.aksi #nombor{padding-top:6px}}
+@media(prefers-reduced-motion:reduce){#panel{animation:none!important}}
 #muat{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d1430;color:#fff;transition:opacity .5s}
 #muat b{font:400 clamp(44px,13vw,72px)/1.1 "Pirata One",Marcellus,serif;color:#ece5d3}
 #muat div{width:min(260px,64vw);height:8px;border-radius:8px;background:#ffffff2e;overflow:hidden}
@@ -219,6 +247,6 @@ dialog p{color:#dbe3ff}
 
 <script src="config.js"></script>
 <script src="soalan.js"></script>
-<script type="module" src="permainan.js?v=4"></script>
+<script type="module" src="permainan.js?v=5"></script>
 </body>
 </html>

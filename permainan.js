@@ -95,7 +95,7 @@ const laguLawan = (tema, lv) => lv === LEVEL ? "boss" : +tema.at(-1) % 2 ? "lawa
 /* ---------- adegan 3D (ada sandaran jika telefon tak menyokong) ---------- */
 const tengah = () => ({ x: innerWidth / 2, y: innerHeight * .3 });
 let adegan = { setDunia() {}, hero() {}, ruang() {}, menu() {}, lari: () => tidur(600), serang: async (t, g, f) => { f(0, 1); await tidur(700); }, kena: async f => { f(); await tidur(500); }, tewas: () => tidur(600), kalah: () => tidur(300), skrinMusuh: tengah, skrinHero: tengah };
-try { const a = await import("./adegan.js"); await a.sedia(k => { $("muatBar").style.width = k * 100 + "%"; }); adegan = a.buatAdegan($("kanvas")); } catch (e) { console.warn("Running without 3D:", e); }
+try { const a = await import("./adegan.js?v=5"); await a.sedia(k => { $("muatBar").style.width = k * 100 + "%"; }); adegan = a.buatAdegan($("kanvas")); } catch (e) { console.warn("Running without 3D:", e); }
 
 const ukurPanel = () => { const k = $("panel").getBoundingClientRect(); k.width ? adegan.ruang(k.top, k.left) : adegan.ruang(0, 0); };
 new ResizeObserver(ukurPanel).observe($("panel")); addEventListener("resize", ukurPanel);

@@ -185,7 +185,10 @@ export function buatAdegan(canvas) {
   const POS = { lari: [[.5, 2.7, 5.9], [0, 2.0, -7]], lawan: [[-4.7, 2.15, 4.9], [.1, 1.75, -3.4]], aksi: [[-5.6, 1.7, .4], [.2, 1.65, -3.9]], lompat: [[-6.3, 1.9, 1], [.2, 2.25, -3.9]], seru: [[-2.6, 1.05, -3.6], [.1, 2.15, 0]], sihir: [[-4.2, 1.5, 5.6], [0, 3.1, -5.5]], menang: [[-1.7, 1.75, -4.1], [0, 1.65, 0]], menu: [[-2.7, 1.5, -4.3], [.1, 1.72, 0]] };
   let mod = "menu", W = 1, HH = 1, laju = 0, sasaranLaju = 11, ofs = 0, panelAtas = 0, panelKiri = 0, ofsX = 0, fovAsas = 50, kLaju = 3.4, langkah = 0;
   let ks = Math.atan2(POS.menu[0][0], POS.menu[0][2]), kj = Math.hypot(POS.menu[0][0], POS.menu[0][2]), kH = 0; const cp = V3(...POS.menu[0]), cl = V3(...POS.menu[1]), v2 = V3(0, 0, 0);
-  function saiz() { W = innerWidth; HH = innerHeight; R.setPixelRatio(nisbah); R.setSize(W, HH, false); K.setPixelRatio(nisbah); K.setSize(W, HH); bloom.setSize(W * nisbah * .5, HH * nisbah * .5); gred.uniforms.px.value.set(1 / (W * nisbah), 1 / (HH * nisbah)); cam.aspect = W / HH; fovAsas = cam.aspect < 1 ? Math.min(80, 2 * Math.atan(Math.tan(23 * Math.PI / 180) / cam.aspect) * 180 / Math.PI) : 50; }
+  // Wide screens (same query and column width as index.html): menus and questions sit in a right-hand column, so the scene is centred in what is left.
+  const mqSisi = matchMedia("(min-width:900px) and (min-height:501px) and (min-aspect-ratio:11/10)"); let lajur = 0;
+  const fovUntuk = n => n < 1 ? Math.min(80, 2 * Math.atan(Math.tan(23 * Math.PI / 180) / n) * 180 / Math.PI) : 50;
+  function saiz() { W = innerWidth; HH = innerHeight; lajur = mqSisi.matches ? Math.min(580, Math.max(390, W * .4)) : 0; R.setPixelRatio(nisbah); R.setSize(W, HH, false); K.setPixelRatio(nisbah); K.setSize(W, HH); bloom.setSize(W * nisbah * .5, HH * nisbah * .5); gred.uniforms.px.value.set(1 / (W * nisbah), 1 / (HH * nisbah)); cam.aspect = W / HH; fovAsas = fovUntuk(cam.aspect); }
   addEventListener("resize", saiz); saiz();
   const garisLaju = Array.from({ length: 16 }, () => { const a = new T.Mesh(new T.PlaneGeometry(.025, 1), tambah(0xffffff, 0)); a.rotation.x = -Math.PI / 2; a.position.set((Math.random() < .5 ? -1 : 1) * rnd(1.7, 5), rnd(.4, 4.2), rnd(-24, 6)); S.add(a); return a; });
   const terbang = Array.from({ length: 30 }, () => { const p = kilau(0xffffff, rnd(.07, .2), .6); p.position.set(rnd(-9, 9), rnd(.4, 7), rnd(-22, 7)); S.add(p); return p; });
@@ -220,9 +223,9 @@ export function buatAdegan(canvas) {
     const Q = POS[mod], a = 1 - Math.exp(-dt * kLaju), tg = M && ["lawan", "sihir", "aksi"].includes(mod) ? Math.max(0, M.q.tinggi - 3) : 0, zum = 1 + tg * (cam.aspect > 1 ? .24 : .08); ks = mix(ks, Math.atan2(Q[0][0], Q[0][2]), a); kj = mix(kj, Math.hypot(Q[0][0], Q[0][2]) * zum, a); cp.set(Math.sin(ks) * kj, mix(cp.y, Q[0][1], a), Math.cos(ks) * kj); v2.set(...Q[1]).y += tg * .3; cl.lerp(v2, a);
     cam.position.copy(cp); if (mod === "lawan" && !kurangGerak) { cam.position.x += Math.sin(masa * .28) * .75; cam.position.y += Math.sin(masa * .21) * .22; } if (mod === "lari" && !kurangGerak) { cam.position.x += Math.sin(masa * 1.1) * .35; cam.position.y += Math.sin(fasa * 2) * .035; }
     if (gegar > .001) { cam.position.x += rnd(-gegar, gegar); cam.position.y += rnd(-gegar, gegar); gegar *= Math.exp(-dt * 7); }
-    isi.position.set(cam.position.x + 1.2, cam.position.y + 1.4, cam.position.z); cam.lookAt(cl); if (mod === "lari" && !kurangGerak) cam.rotateZ(Math.sin(masa * 1.1) * .02); cam.fov = mix(cam.fov, fovAsas + pc * (mod === "lari" ? 7 : 0), a);
-    const lw = ["lawan", "aksi", "lompat", "seru", "sihir"].includes(mod), sisi = panelKiri > W * .3 && HH < 500 && lw; ofsX = mix(ofsX, sisi ? .5 - panelKiri / 2 / W : mod === "menu" && cam.aspect > 1.2 ? .22 : 0, a);
-    ofs = mix(ofs, sisi ? -.06 : lw ? (panelAtas ? Math.max(.05, .5 - (panelAtas + 70) / 2 / HH) : .17) : mod === "menu" ? (cam.aspect > 1.2 ? .02 : cam.aspect > .6 ? -.02 : .02) : 0, a);
+    isi.position.set(cam.position.x + 1.2, cam.position.y + 1.4, cam.position.z); cam.lookAt(cl); if (mod === "lari" && !kurangGerak) cam.rotateZ(Math.sin(masa * 1.1) * .02); cam.fov = mix(cam.fov, (lajur && panelKiri ? fovUntuk((W - lajur) / HH) : fovAsas) + pc * (mod === "lari" ? 7 : 0), a);
+    const lw = ["lawan", "aksi", "lompat", "seru", "sihir"].includes(mod), sisi = panelKiri > W * .3 && (HH < 500 || lajur) && lw; ofsX = mix(ofsX, sisi ? .5 - panelKiri / 2 / W + (lajur ? .035 : 0) : mod === "menu" && lajur ? lajur / 2 / W : mod === "menu" && cam.aspect > 1.2 ? .22 : 0, a);
+    ofs = mix(ofs, sisi ? (lajur ? -.02 : -.06) : lajur && mod === "menu" ? 0 : lw ? (panelAtas ? Math.max(.05, .5 - (panelAtas + 70) / 2 / HH) : .17) : mod === "menu" ? (cam.aspect > 1.2 ? .02 : cam.aspect > .6 ? -.02 : .02) : 0, a);
     cam.setViewOffset(W, HH, ofsX * W, ofs * HH, W, HH);
     guna ? K.render() : R.render(S, cam);
   }
