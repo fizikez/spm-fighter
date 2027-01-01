@@ -9,6 +9,7 @@ import { batuHalus, tirus } from "./bentuk.js";
 import { T, rnd, mix, halus, hex, toon, nyala, rim, m, g, bola, kon, kapsul, kotak, batuG, okta, kilau, tambah, texBulatan, buang } from "./asas.js";
 import { buatHero, pedangBesar, JENIS, SEDIA, poseLari } from "./watak.js";
 import { muatModel, adaModel, heroModel } from "./model.js";
+import { semburApi } from "./sut.js";
 import { musuhModel, muatWarna } from "./musuh.js";
 import { kesan } from "./bunyi.js";
 
@@ -118,7 +119,7 @@ export function buatAdegan(canvas) {
     q.setIndex(idx); q.setAttribute("position", new T.BufferAttribute(pos, 3)); q.setAttribute("color", new T.BufferAttribute(col, 3));
     const mt = tambah(0xffffff, .6, 1); mt.vertexColors = true; const a = new T.Mesh(q, mt); a.frustumCulled = false; S.add(a); const H2 = []; const w = hex(warna).multiplyScalar(1.7), pt = hex(0xffffff).multiplyScalar(1.6), v = V3(0, 0, 0), u = V3(0, 0, 0);
     const cr = (o, k, a, b, c, d) => { const k2 = k * k, k3 = k2 * k; for (const e of ["x", "y", "z"]) o[e] = .5 * (2 * b[e] + (c[e] - a[e]) * k + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * k2 + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * k3); };
-    return { hidup: false, a, kosong() { H2.length = 0; q.setDrawRange(0, 0); }, maju(pd, dt, kini) {
+    return { hidup: false, a, warna(c) { w.copy(hex(c)).multiplyScalar(1.7); }, kosong() { H2.length = 0; q.setDrawRange(0, 0); }, maju(pd, dt, kini) {
       for (const h of H2) h.u += dt; while (H2.length && (H2[H2.length - 1].u > .2 || H2.length > MAKS)) H2.pop();
       if (this.hidup) H2.unshift({ a: pd.pangkal.getWorldPosition(V3(0, 0, 0)), b: pd.hujung.getWorldPosition(V3(0, 0, 0)), u: 0 }); if (H2.length > MAKS) H2.pop();
       if (H2.length < 2) return q.setDrawRange(0, 0); let c = 0;
@@ -142,6 +143,19 @@ export function buatAdegan(canvas) {
   const tengahM = (k = .58) => V3(M.akar.position.x, M.akar.position.y + M.q.tinggi * k, M.akar.position.z + .5);
   const kilat = (akar, w = 0xffffff) => { const a = []; akar.traverse(x => { if (x.isMesh && x.material.emissive) { a.push([x.material, x.material.emissive.clone(), x.material.emissiveIntensity]); x.material.emissive.set(w); x.material.emissiveIntensity = .42; } }); setTimeout(() => a.reverse().forEach(q => { q[0].emissive.copy(q[1]); q[0].emissiveIntensity = q[2]; }), 90); };
   function pukul(warna, kuat) { if (!M) return; kilat(M.akar); M.w.sakit?.(); if (kuat >= 1.3) raung(.45, .06, 1.2); const s = M, x = rnd(-.12, .12) * kuat; ayun(.3, k => { const e = Math.sin(k * Math.PI) * (1 - k); s.akar.position.z = s.z - e * .9 * kuat; s.akar.rotation.x = -e * .28 * kuat; s.akar.rotation.z = e * x; }); }
+
+  // Every rank from Knight up leaves its own mark on a hit. k: 1 a slash, 2 a slam, 3 the end of a spell.
+  function gempak(k) {
+    const r = H.rank; if (!r || !M) return; const A = H.warna, z = M.z, c = tengahM(), pecah = (n, f) => { for (let i = 0; i < n; i++) f(i, i / n * 6.283 + rnd(-.2, .2)); };
+    if (r === 2) { const mt = toon(0xbfe6ff, { emissive: 0x2a8cff, emissiveIntensity: .8, transparent: true, opacity: .9 }); pecah(3 + k * 3, (i, a) => { const t = rnd(.5, .8) + k * .25, q = m(fx, okta(.14 + k * .03, 3.6), mt.clone(), Math.sin(a) * (.8 + k * .2), -1, z + Math.cos(a) * (.8 + k * .2), false); q.rotation.set(Math.cos(a) * .5, 0, -Math.sin(a) * .5); ayun(.55 + k * .12, u => { q.position.y = u < .2 ? mix(-1, t * .6, u * 5) : t * .6; q.material.opacity = .9 * Math.min(1, (1 - u) * 3); }).then(() => habis(q)); }); letup(c, 0xcdeaff, 8 + k * 6, 6, .35); }
+    if (r === 3) pecah(1 + k, i => { const a = V3(c.x + rnd(-2, 2), 7.5, z + rnd(-1, .5)), b = V3(c.x + rnd(-.5, .5), .2, z + rnd(.1, .7)), L = [petirMesh(a, b, 0xffffff, .05 + k * .015), petirMesh(a, b, A, .13 + k * .04)]; L.forEach(q => { q.visible = false; fx.add(q); }); ayun(.05 + i * .07, () => {}).then(() => { L.forEach(q => q.visible = true); letup(b, A, 8, 7, .4); gelang(V3(b.x, .15, b.z), A, 1.8, .3); return ayun(.24, u => L.forEach(q => q.material.opacity = (1 - u) * (Math.random() < .3 ? .3 : 1))); }).then(() => L.forEach(habis)); });
+    if (r === 4) { const o = semburApi(14 + k * 12, .7 + k * .35, 1.2 + k * .8); o.position.set(c.x, .1, z + .3); fx.add(o); ayun(.6 + k * .15, u => o.userData.maju(u)).then(() => habis(o)); letup(V3(c.x, .5, z + .5), A, 10 + k * 8, 7, .45, -3); gelang(V3(c.x, .15, z), A, 2 + k, .45); }
+    if (r === 5) { pecah(2 + k, i => ayun(.001 + i * .055, () => {}).then(() => sabit(c, i % 3 ? A : 0xffffff, i * 2.25 + .4, 1.1 + k * .25 + i * .08, .32))); letup(c, 0xff1238, 12 + k * 8, 10, .4); gelang(c.clone(), A, 1.6 + k * .7, .4, true); }
+    if (r === 6) { const o = g(fx, c.x, 0, z), T1 = [[.07, 0xffffff, .5], [.24, A, .22], [.55, A, .07]].map(q => { const a = new T.Mesh(new T.CylinderGeometry(q[0], q[0] * 1.2, 18, 20, 1, true), tambah(q[1], q[2], 1.5)); a.position.y = 9; o.add(a); return [a, q[2]]; }); ayun(.4 + k * .15, u => T1.forEach(([a, p]) => { const s = Math.min(1, u * 7) * (.5 + k * .25) * (1 - u * u); a.scale.set(Math.max(.01, s), 1, Math.max(.01, s)); a.material.opacity = p * (1 - u); })).then(() => habis(o));
+      pecah(2 + k * 2, (i, a) => { const q = g(fx), d = V3(c.x + Math.cos(a) * 2.6, 5.5 + (i % 2), z + Math.sin(a) * 1.8), e = V3(c.x + rnd(-.5, .5), .7, z + rnd(-.3, .5)); m(q, okta(.13, 6, 1, .4), nyala(A, 1.9), 0, 0, 0, false); m(q, kotak(.5, .06, .06), nyala(0xfff0c0, 1.6), 0, .5, 0, false); q.position.copy(d); q.quaternion.setFromUnitVectors(V3(0, -1, 0), e.clone().sub(d).normalize()); ayun(.12 + i * .04, () => {}).then(() => ayun(.14, u => q.position.lerpVectors(d, e, u * u))).then(() => { letup(e, A, 7, 7, .4); habis(q); }); });
+      pecah(k, i => { const a = V3(c.x + rnd(-2.5, 2.5), 7.5, z - .5), b = V3(c.x, .3, z + .4), L = [petirMesh(a, b, 0xffffff, .05), petirMesh(a, b, A, .15)]; L.forEach(q => fx.add(q)); ayun(.25, u => L.forEach(q => q.material.opacity = 1 - u)).then(() => L.forEach(habis)); }); gelang(V3(c.x, .15, z), A, 2.5 + k, .5); gelang(V3(c.x, .15, z), 0xffffff, 1.6 + k, .4); letup(c, A, 14 + k * 10, 9, .5); }
+    lampu(c, A, (30 + k * 18) * (r === 6 ? .45 : 1), .35); goncang(.06 + k * .05 + r * .01);
+  }
 
   /* ---------- magic ---------- */
   function petirMesh(a, b, warna, tebal) {
@@ -197,7 +211,7 @@ export function buatAdegan(canvas) {
     requestAnimationFrame(bingkai);
     const nyata = (kini - sebelum) / 1000, dt = Math.min(.05, nyata) * perlahan; sebelum = kini; masa += dt;
     // Lower the picture quality on slow phones instead of dropping frames.
-    if (nyata < .3 && ++bil > 60) { lambat = mix(lambat, nyata, .03); if (lambat > .042) { if (nisbah > 1) nisbah = Math.max(1, nisbah - .35); else guna = false; dunia.kualiti(nisbah > 1 ? .7 : .4); saiz(); lambat = 0; bil = -60; } }
+    if (nyata < .3 && ++bil > 60) { lambat = mix(lambat, nyata, .03); if (lambat > .042) { if (nisbah > 1) nisbah = Math.max(1, nisbah - .35); else { guna = false; H.ringkas?.(); } dunia.kualiti(nisbah > 1 ? .7 : .4); saiz(); lambat = 0; bil = -60; } }
     for (let i = tween.length - 1; i >= 0; i--) { const w = tween[i]; w.u += dt; const k = Math.min(1, w.u / w.d); w.f(k); if (k >= 1) { tween.splice(tween.indexOf(w), 1); w.ok(); } }
     laju = mix(laju, sasaranLaju, 1 - Math.exp(-dt * 6)); const d = laju * dt;
     dunia.maju(d, masa, gelap, cam, mod === "lari");
@@ -240,7 +254,9 @@ export function buatAdegan(canvas) {
 
   return {
     setDunia,
-    hero(w) { H.tukar?.(w); },
+    hero(w, r = 0) { H.tukar?.(w, r); jejakH.warna(H.warna); },
+    // A short reveal when a new rank is reached: the suit changes in a burst of its own colour.
+    async naik(w, r) { const c = V3(0, 1.4, 0); gelapS = .5; for (let i = 0; i < 3; i++) gelang(V3(0, .12, 0), H.warna, 1.6 + i, .5); await tunggu(.2); this.hero(w, r); const W0 = H.warna; letup(c, W0, 46, 7, .6, 1); gelang(V3(0, .12, 0), W0, 4.5, .8); gelang(V3(0, .12, 0), 0xffffff, 3, .6); lampu(V3(0, 2, -2), W0, 30, .9); goncang(.15); await tunggu(.5); gelapS = 0; await tunggu(1.6); },
     menu() { bersih(); mod = "menu"; kLaju = 3.4; gayaH = "lari"; sasaranLaju = 11; },
     async lari(lv) {
       bersih(); panggil(lv); gayaH = "lari"; mod = "lari"; kLaju = 2.1; sasaranLaju = 14.5;
@@ -249,7 +265,7 @@ export function buatAdegan(canvas) {
     },
     // tier 1: two-hit combo. tier 2: leaping slam. tier 3: chapter spell. genting adds a flurry.
     async serang(tahap, genting, kena) {
-      gayaH = "serang"; const W0 = genting > 1 ? 0xffc23d : tema.aksen, // a full combo turns every effect gold
+      gayaH = "serang"; const W0 = genting > 1 ? 0xffc23d : H.rank ? H.warna : tema.aksen, // a full combo turns every effect gold
          zS = M.z + 2.05; H.tubuh.position.y = -1.5; let ke = 0; const hit = n => () => kena(ke++, n);
       if (tahap === 3) {
         const h = hit(genting ? 5 : 4), bl = bulatan(0, 0, 2.3, W0), b2 = bulatan(0, M.z, 3.1, W0); mod = "seru"; kLaju = 4.2; gelapS = 1; kesan("seru", { kuat: .8, ragam: 0 });
@@ -257,7 +273,7 @@ export function buatAdegan(canvas) {
         await ayun(1.45, k => { bl.set(Math.min(1, k * 2.4), k * 4); H.pd.hujung.getWorldPosition(hl.position); hl.scale.setScalar(.3 + k * 2.6); H.akar.position.y = halus(Math.min(1, Math.max(0, k * 2 - .9))) * .35; if (Math.random() < .75) { const a = rnd(0, 6.3), p = kilau(Math.random() < .3 ? 0xffffff : W0, rnd(.15, .45)); p.position.set(Math.cos(a) * 2, .1, Math.sin(a) * 2); zarah.push({ p, v: V3(-Math.cos(a) * 1.6, rnd(2.5, 5), -Math.sin(a) * 1.6), u: 0, h: rnd(.5, .9), s: p.scale.x, gr: -2 }); S.add(p); } });
         mod = "sihir"; kLaju = 5; H.main([[.16, P.angkat], [.32, P.lepas], [1.2, P.lepas]]); jejakH.hidup = true; kesan("ayun", { kuat: .8, laju: .85 }); ayun(.5, k => { b2.set(halus(k), -k * 3); H.akar.position.y = .35 * (1 - k); }); await tunggu(.34); jejakH.hidup = false; habis(hl); goncang(.12);
         const c = tengahM(.5); kesan("s_" + tema.sihir, { ragam: .02 }); await SIHIR[tema.sihir](c, W0, () => { h(); pukul(W0, .5); });
-        ledakan(tengahM(.5), W0, genting ? 4 : 3); pukul(W0, 1.6); h(); if (genting) { await tunggu(.2); for (let i = 0; i < 3; i++) sabit(tengahM(), i % 2 ? W0 : 0xffffff, i * 2.1, 1.9, .45); goncang(.4); h(); }
+        ledakan(tengahM(.5), W0, genting ? 4 : 3); pukul(W0, 1.6); h(); gempak(3); if (genting) { await tunggu(.2); for (let i = 0; i < 3; i++) sabit(tengahM(), i % 2 ? W0 : 0xffffff, i * 2.1, 1.9, .45); goncang(.4); h(); }
         gelapS = 0; ayun(.5, k => { bl.set(1 - k, 4 + k); b2.set(1 - k, -3 - k); }).then(() => { habis(bl.a); habis(b2.a); }); await tunggu(.65); mod = "lawan"; kLaju = 3; H.ke(SEDIA, 7); await tunggu(.3); gayaH = "sedia"; return;
       }
       mod = tahap === 2 ? "lompat" : "aksi"; kLaju = 5; debu(0, 0, 8);
@@ -265,12 +281,12 @@ export function buatAdegan(canvas) {
         const n = genting ? 5 : 3, h = hit(n); H.main([[.14, P.pecut], [.34, P.gulung], [.66, P.angkat], [.8, P.hentam], [1.25, P.hentam]]);
         await ayun(.14, k => H.akar.position.z = zS * .12 * k); jejakH.hidup = true; kesan("lompat", { kuat: .8 }); kesan("libas", { kuat: .7, lambat: .42 });
         await ayun(.62, k => { H.akar.position.z = mix(zS * .12, zS, halus(k)); H.akar.position.y = Math.sin(Math.min(1, k * 1.02) * Math.PI * .92) * (H.model ? 1.1 : 2.1); if (!H.model) H.pusing.rotation.x = 6.2832 * halus(Math.min(1, k / .78)); }); H.akar.position.y = 0; H.pusing.rotation.x = 0;
-        const c = tengahM(), l = V3(0, .15, M.z + .4); h(); pukul(W0, 1.3); goncang(.3); sabit(c, 0xffffff, 1.4, 1.5); gelang(l, W0, 4.6, .55); gelang(l, 0xffffff, 3, .4); letup(V3(0, .5, M.z + .6), W0, 40, 10, .7); lampu(c, W0, 90, .5);
+        const c = tengahM(), l = V3(0, .15, M.z + .4); h(); pukul(W0, 1.3); gempak(2); goncang(.3); sabit(c, 0xffffff, 1.4, 1.5); gelang(l, W0, 4.6, .55); gelang(l, 0xffffff, 3, .4); letup(V3(0, .5, M.z + .6), W0, 40, 10, .7); lampu(c, W0, 90, .5);
         const kr = Array.from({ length: 7 }, (_, i) => { const q = m(fx, okta(.3, 3.4), toon(W0, { emissive: W0, emissiveIntensity: .75 }), Math.sin(i / 7 * 6.28) * 1.15, -1.2, M.z + Math.cos(i / 7 * 6.28) * 1.15); q.rotation.set(Math.cos(i / 7 * 6.28) * .45, 0, -Math.sin(i / 7 * 6.28) * .45); return q; });
         ayun(.75, k => kr.forEach((q, i) => { q.position.y = k < .25 ? mix(-1.2, .7, k * 4) : k > .7 ? mix(.7, -1.6, (k - .7) / .3) : .7; })).then(() => kr.forEach(habis)); await tunggu(.13); h(); pukul(W0, .8); await tunggu(.14); h(); pukul(W0, .8); jejakH.hidup = false; if (genting) await rentak(h, W0, 2); else await tunggu(.18); await lompatBalik(zS);
       } else {
         const h = hit(genting ? 5 : 2); H.main([[.2, P.pecut], [.4, P.angkat], [.52, P.tebas1], [.64, P.ikut1], [.8, P.kiri], [.92, P.tebas2], [1.06, P.ikut2], [1.3, P.ikut2]]);
-        ayun(.4, k => { H.akar.position.z = zS * halus(k); H.akar.position.y = Math.sin(k * Math.PI) * .35; }).then(() => debu(0, zS, 5)); await tunggu(.38); jejakH.hidup = true; kesan("ayun", { kuat: .85 }); kesan("ayun", { kuat: .85, lambat: .4 }); await tunggu(.13); const tk = r => { const c = tengahM(); h(); pukul(W0, .8); letup(c, W0, 18, 8, .5); sabit(c, W0, r, 1.05, .24); goncang(.13); lampu(c, W0, 40, .25); };
+        ayun(.4, k => { H.akar.position.z = zS * halus(k); H.akar.position.y = Math.sin(k * Math.PI) * .35; }).then(() => debu(0, zS, 5)); await tunggu(.38); jejakH.hidup = true; kesan("ayun", { kuat: .85 }); kesan("ayun", { kuat: .85, lambat: .4 }); await tunggu(.13); const tk = r => { const c = tengahM(); h(); pukul(W0, .8); gempak(1); letup(c, W0, 18, 8, .5); sabit(c, W0, r, 1.05, .24); goncang(.13); lampu(c, W0, 40, .25); };
         tk(.9); await tunggu(.4); tk(3.2); await tunggu(.2); jejakH.hidup = false; if (genting) await rentak(h, W0, 3); await lompatBalik(zS);
       }
       gayaH = "sedia";
@@ -302,6 +318,6 @@ export function buatAdegan(canvas) {
     skrinMusuh() { return skrin(M ? V3(M.akar.position.x, M.q.tinggi * .85, M.akar.position.z) : V3(0, 2, HENTI)); },
     skrinHero() { return skrin(V3(0, 2.7, 0)); }
   };
-  async function rentak(h, W0, n) { H.main([[.1, P.angkat], [.18, P.tebas1], [.28, P.kiri], [.36, P.tebas2], [.46, P.angkat], [.56, P.hentam], [.8, P.hentam]]); jejakH.hidup = true; for (let i = 0; i < n; i++) { kesan("ayun", { kuat: .7, laju: 1.15, lambat: .04 }); await tunggu(.17); const c = tengahM(); h(); pukul(W0, 1); for (let q = 0; q < 2; q++) sabit(c, q ? W0 : 0xffffff, i * 1.9 + q * 2.6, 1.3 + i * .25, .3); letup(c, W0, 22, 11, .6); goncang(.2 + i * .06); } jejakH.hidup = false; await tunggu(.12); }
+  async function rentak(h, W0, n) { H.main([[.1, P.angkat], [.18, P.tebas1], [.28, P.kiri], [.36, P.tebas2], [.46, P.angkat], [.56, P.hentam], [.8, P.hentam]]); jejakH.hidup = true; for (let i = 0; i < n; i++) { kesan("ayun", { kuat: .7, laju: 1.15, lambat: .04 }); await tunggu(.17); const c = tengahM(); h(); pukul(W0, 1); if (i === n - 1) gempak(2); for (let q = 0; q < 2; q++) sabit(c, q ? W0 : 0xffffff, i * 1.9 + q * 2.6, 1.3 + i * .25, .3); letup(c, W0, 22, 11, .6); goncang(.2 + i * .06); } jejakH.hidup = false; await tunggu(.12); }
   function skrin(v) { v.project(cam); return { x: Math.min(W - 60, Math.max(60, (v.x + 1) / 2 * W)), y: Math.max(130, (1 - v.y) / 2 * HH) }; }
 }

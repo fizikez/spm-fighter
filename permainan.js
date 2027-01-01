@@ -133,8 +133,8 @@ const laguLawan = (tema, lv) => lv === LEVEL ? "boss" : +tema.at(-1) % 2 ? "lawa
 
 /* ---------- adegan 3D (ada sandaran jika telefon tak menyokong) ---------- */
 const tengah = () => ({ x: innerWidth / 2, y: innerHeight * .3 });
-let adegan = { setDunia() {}, hero() {}, ruang() {}, menu() {}, lari: () => tidur(600), serang: async (t, g, f) => { f(0, 1); await tidur(700); }, kena: async f => { f(); await tidur(500); }, tewas: () => tidur(600), kalah: () => tidur(300), skrinMusuh: tengah, skrinHero: tengah };
-try { const a = await import("./adegan.js?v=8"); await a.sedia(k => { $("muatBar").style.width = k * 100 + "%"; }); adegan = a.buatAdegan($("kanvas")); } catch (e) { console.warn("Running without 3D:", e); }
+let adegan = { setDunia() {}, hero() {}, naik: async () => {}, ruang() {}, menu() {}, lari: () => tidur(600), serang: async (t, g, f) => { f(0, 1); await tidur(700); }, kena: async f => { f(); await tidur(500); }, tewas: () => tidur(600), kalah: () => tidur(300), skrinMusuh: tengah, skrinHero: tengah };
+try { const a = await import("./adegan.js?v=9"); await a.sedia(k => { $("muatBar").style.width = k * 100 + "%"; }); adegan = a.buatAdegan($("kanvas")); } catch (e) { console.warn("Running without 3D:", e); }
 
 const ukurPanel = () => { const k = $("panel").getBoundingClientRect(), z = document.querySelector("#fz:not(.sorok)"); k.width ? adegan.ruang(k.top, k.left, z ? z.offsetWidth + 16 : 0) : adegan.ruang(0, 0, 0); };
 new ResizeObserver(ukurPanel).observe($("panel")); addEventListener("resize", ukurPanel);
@@ -151,11 +151,13 @@ try { rumus = (await import("./rumus.js?v=1")).buatRumus({ panel: $("panel"), bu
 let sesi = 0, modKini = "f4", jenisKini = "biasa"; const sediaBank = ambilSoalan();
 function tunjuk(id) { fz.tutup(); rumus.tutup(); ["menu", "pilih", "peta", "hud"].forEach(s => $(s).hidden = s !== id); $("sepanduk").className = ""; }
 const jumlah = m => [...data.kemajuan[m]].reduce((a, b) => a + +b, 0);
+const rankKini = () => pangkatKe(jumlah("f4") + jumlah("f5") + jumlah("campur")), segarHero = (w = data.watak || "l") => adegan.hero(w, rankKini()); // the hero wears the suit of the player's rank
 const teksBintang = n => "★".repeat(n) + "☆".repeat(3 - n);
 // A player's title comes from all their stars together: a new name every 100, and I to IV for every 25 inside it. 600 and above is Legend.
 const PANGKAT = ["Rookie", "Fighter", "Knight", "Elite", "Champion", "Master", "Legend"];
 const pangkatKe = n => Math.min(6, Math.floor(n / 100)), lambang = i => { const g = el("img"); g.src = `./pangkat-${i}.webp`; g.alt = ""; g.decoding = "async"; return g; };
-const tangga = (ol, aku = -1) => ol.replaceChildren(...PANGKAT.map((n, i) => { const l = el("li", null, i === aku ? "aku" : ""), b = el("b", n, "pangkat"); b.dataset.p = i; l.append(lambang(i), b, el("span", `${i * 100}–${i < 6 ? i * 100 + 99 : 630} ★`)); return l; }));
+const sutFail = i => i < 2 ? 0 : Math.min(6, i); // Rookie and Fighter share the first outfit
+const tangga = (ol, aku = -1, sut = false) => ol.replaceChildren(...PANGKAT.map((n, i) => { const l = el("li", null, i === aku ? "aku" : ""), b = el("b", n, "pangkat"); b.dataset.p = i; const jl = el("span", `${i * 100}–${i < 6 ? i * 100 + 99 : 630} ★`); if (sut) { const d = el("div"), k = el("button", null, "sutKecil"), g = el("img"); ol.classList.add("sut"); k.type = "button"; k.setAttribute("aria-label", `See the ${n} armour`); g.src = `./sut-${sutFail(i)}-k.webp`; g.alt = ""; g.loading = "lazy"; k.append(g); k.onclick = () => bukaSut(i); d.append(b, jl); l.append(lambang(i), d, k); } else l.append(lambang(i), b, jl); return l; }));
 const pangkat = n => { const i = Math.min(6, Math.floor(n / 100)), e = el("small", PANGKAT[i] + (i < 6 ? " " + ["I", "II", "III", "IV"][Math.floor(n % 100 / 25)] : ""), "pangkat"); e.dataset.p = i; return e; };
 function lukisAkaun() {
   const log = !!data.token; $("rankBtn").hidden = !API_URL; $("akaunBtn").hidden = !API_URL; $("heroBtn").hidden = !!API_URL && !log && !guru && !data.watak;
@@ -167,7 +169,7 @@ function lukisAkaun() {
 function keMenu() {
   if (perluLog()) return keLog();
   $("menuPanel").hidden = false; if ($("pilihBorang").parentNode === $("menu")) $("pilih").append($("pilihBorang"));
-  sesi++; tenang(); tunjuk("menu"); adegan.setDunia("F4-1"); adegan.menu(); lukisAkaun();
+  sesi++; tenang(); tunjuk("menu"); adegan.setDunia("F4-1"); adegan.menu(); segarHero(); lukisAkaun();
   $("modSenarai").replaceChildren(...Object.entries(MOD).map(([k, m]) => {
     const b = el("button", null, "mod"); b.append(el("b", m.nama), el("small", m.ket), el("span", data.kemajuan[k].length ? `${data.kemajuan[k].length}/${m.dunia.length * LEVEL}` : "Start"));
     b.onclick = () => { BUNYI.tekan(); modKini = k; data.watak ? kePeta() : kePilih(kePeta); }; return b;
@@ -192,10 +194,10 @@ function keLog() {
   sesi++; lepasPilih = keMenu; tenang(); tunjuk("menu"); adegan.setDunia("F4-1"); adegan.menu(); lukisAkaun(); susunBorang($("menu"), $("kredit"), true); rankKecil();
   const balik = guru || luarTalian; $("tanpaLog").textContent = balik ? "Back to menu" : "Play without saving online"; $("tanpaLog").hidden = !balik;
 }
-function pilihWatak(w) { $("pilihBorang").dataset.w = w; $("pilihBorang").querySelectorAll("[data-w]").forEach(b => b.setAttribute("aria-pressed", b.dataset.w === w)); adegan.hero(w); }
+function pilihWatak(w) { $("pilihBorang").dataset.w = w; $("pilihBorang").querySelectorAll("[data-w]").forEach(b => b.setAttribute("aria-pressed", b.dataset.w === w)); segarHero(w); }
 $("pilihBorang").querySelectorAll("button[data-w]").forEach(b => b.onclick = () => { BUNYI.tekan(); pilihWatak(b.dataset.w); });
 $("heroBtn").onclick = () => { BUNYI.tekan(); kePilih(keMenu); };
-$("pilihBalik").onclick = () => { BUNYI.tekan(); adegan.hero(data.watak || "l"); keMenu(); };
+$("pilihBalik").onclick = () => { BUNYI.tekan(); segarHero(); keMenu(); };
 const siapPilih = () => { data.watak = $("pilihBorang").dataset.w; simpanTempatan(); lepasPilih(); };
 $("tanpaLog").onclick = () => { BUNYI.tekan(); luarTalian = true; siapPilih(); };
 $("pilihBorang").onsubmit = async e => {
@@ -345,10 +347,12 @@ async function menang(L, s) {
     $("sepanduk").className = ""; const n = soalanSalah().length;
     return dialogHasil("Mistakes fixed", "", n ? `You got them all right. ${n} more to fix.` : "You got them all right. Nothing left to fix.", n ? [["Fix more", mulaUlang], ["Back to menu", keMenu]] : [["Back to menu", keMenu]]);
   }
+  const r0 = rankKini();
   const bintang = L.hp === 100 ? 3 : L.hp >= 50 ? 2 : 1, m = MOD[modKini];
   const p = [...data.kemajuan[modKini]]; if (L.i <= p.length) { p[L.i] = String(Math.max(+p[L.i] || 0, bintang)); data.kemajuan[modKini] = p.join(""); simpanTempatan(); rankMasa = 0; hantar(); } // a level played ahead of its turn is not saved
   $("panel").hidden = true; $("musuhKotak").classList.remove("ada"); $("giliran").classList.remove("ada"); BUNYI.menang(); sepanduk(teksBintang(bintang), `${MUSUH[L.lv]} defeated`);
   await adegan.tewas(); if (s !== sesi) return;
+  const r1 = rankKini(); if (r1 > r0) { BUNYI.menang(); sepanduk(PANGKAT[r1], r1 > 1 && r1 < 7 ? "New rank, new armour" : "New rank"); await adegan.naik(data.watak || "l", r1); if (s !== sesi) return; }
   const tamat = L.i + 1 >= m.dunia.length * LEVEL;
   hantarLaporan(12); if (L.lv < LEVEL) return mula(L.i + 1, L.combo);
   $("sepanduk").className = "";
@@ -380,8 +384,10 @@ $("akaunBtn").onclick = async () => {
 
 /* ---------- what's new ---------- */
 // Shown once on each device. Change the list in index.html and this date to show it again after the next update.
-const BERITA = "2027-01-01c";
-const bukaBerita = () => { tangga($("beritaPangkat")); $("berita").showModal(); $("beritaIsi").scrollTop = 0; };
+const BERITA = "2027-01-02a";
+const bukaBerita = () => { tangga($("beritaPangkat"), -1, true); $("berita").showModal(); $("beritaIsi").scrollTop = 0; };
+const bukaSut = i => { BUNYI.tekan(); $("sutImej").removeAttribute("src"); $("sutImej").src = `./sut-${sutFail(i)}.webp`; $("sutImej").alt = `Male and female hero in the ${PANGKAT[i]} armour`; $("sutNama").textContent = PANGKAT[i]; $("sutNama").dataset.p = i; $("sutBesar").showModal(); };
+$("sutBesar").onclick = () => { BUNYI.tekan(); $("sutBesar").close(); }; // a tap anywhere closes the large picture
 $("beritaBtn").onclick = () => { BUNYI.tekan(); bukaBerita(); }; $("beritaTutup").onclick = () => { BUNYI.tekan(); $("berita").close(); };
 $("berita").onclick = e => { if (e.target === $("berita")) { const r = $("berita").getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $("berita").close(); } }; // a tap outside also closes it
 $("berita").addEventListener("close", () => { data.berita = BERITA; simpanTempatan(); });
@@ -432,4 +438,4 @@ $("rankBtn").onclick = () => { BUNYI.tekan(); tabKini = "semua"; bukaRank(); };
 $("rankTutup").onclick = () => $("rank").close();
 $("rankMasuk").onclick = () => { $("rank").close(); keLog(); };
 
-adegan.hero(data.watak || "l"); keMenu(); if (data.berita !== BERITA) bukaBerita(); $("muat").className = "siap"; setTimeout(() => $("muat").remove(), 600); sediaBank.then(() => { sediaRank = true; if (!$("menu").hidden) { lukisKhas(); rankKecil(); } }); if (data.belumHantar) hantar();
+segarHero(); keMenu(); if (data.berita !== BERITA) bukaBerita(); $("muat").className = "siap"; setTimeout(() => $("muat").remove(), 600); sediaBank.then(() => { sediaRank = true; if (!$("menu").hidden) { lukisKhas(); rankKecil(); } }); if (data.belumHantar) hantar();

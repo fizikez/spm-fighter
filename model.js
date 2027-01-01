@@ -1,7 +1,8 @@
 // Ready-made 3D models: loading, animation playback and the hero adapter.
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
-import { T } from "./asas.js";
+import { T, buang } from "./asas.js";
+import { SUT, pakaiSut, pedangRank, leburkan, kesanRank } from "./sut.js";
 
 export const M3 = {};                       // loaded files by name
 const FAIL = { "hero-l": 1.2, "hero-p": 1.2, imp: .7, puglin: .3, orc: 1.3, gelap: 1.1, alam: 2.5, gerak: .85 };   // rough sizes in MB for the loading bar
@@ -68,22 +69,26 @@ const GERAK = {
   "gulung gulung pecut": [S1("NinjaJump_Start", .06, .7, .55, .06), S1("NinjaJump_Land", .1, .4, .25, .06)]
 };
 export function heroModel(nama, pedang, warna) {
-  const G = () => new T.Group(), akar = G(), pusing = G(), tubuh = G(), siap = {}; let b = null, pd = null;
+  const G = () => new T.Group(), akar = G(), pusing = G(), tubuh = G(), siap = {}; let b = null, pd = null;  // siap: bodies already built, by hero and suit
   akar.add(pusing); pusing.add(tubuh); pusing.position.y = 1.5; tubuh.position.y = -1.5;
   const urutan = t => GERAK[t.map(q => nama.get(q[1])).join(" ")], H = {
-    model: true, akar, pusing, tubuh, warna, get pd() { return pd; },
-    tukar(w) {
-      const k = "hero-" + (w === "p" ? "p" : "l"), kunci = adaModel(k) ? k : k === "hero-p" ? "hero-l" : "hero-p"; if (b?.kunci === kunci) return; if (b) tubuh.remove(b.akar);
-      if (!siap[kunci]) {
-        const p = pelaku(kunci), g = new T.Group(), s = pedang(g, warna); genggam(p, g, .6); p.kunci = kunci; p.pd = s; p.akar.scale.setScalar(1.66);
-        p.akar.traverse(x => { if (x.name === "hood") x.visible = false; if (x.isMesh) { x.castShadow = true; if (/Ranger/.test(x.material.name)) x.material.color.setScalar(1.75); } }); siap[kunci] = p;
+    model: true, akar, pusing, tubuh, warna, rank: 0, get pd() { return pd; },
+    // r: rank number. From Knight upwards the hero wears that rank's suit and sword; ranks above Legend keep Legend's.
+    tukar(w, r = 0) {
+      r = SUT[r = Math.min(6, r)] ? r : 0;
+      const k = "hero-" + (w === "p" ? "p" : "l"), kunci = adaModel(k) ? k : k === "hero-p" ? "hero-l" : "hero-p"; if (b?.kunci === kunci && b.rank === r) return; if (b) tubuh.remove(b.akar, ...(b.fx ? [b.fx.badan] : [])); H.rank = r; H.warna = r ? SUT[r].nyala : warna;
+      for (const n in siap) if (siap[n].rank && siap[n].rank !== r) { buang(siap[n].fx.badan); buang(siap[n].akar); delete siap[n]; }
+      const nm = kunci + r; if (!siap[nm]) {
+        const p = pelaku(kunci), g = new T.Group(), ps = r ? pakaiSut(p, r) : null, s = r ? pedangRank(g, r) : pedang(g, warna); genggam(p, g, r === 6 ? .54 : .58 + !r * .02); p.kunci = kunci; p.rank = r; p.pd = s;
+        p.akar.traverse(x => { if (x.name === "hood") x.visible = false; if (x.isMesh) { x.castShadow = true; if (!r && /Ranger/.test(x.material.name)) x.material.color.setScalar(1.75); } });
+        if (r) { leburkan(p); p.sut = ps; p.fx = kesanRank(p, s, r); } p.akar.scale.setScalar(1.66); siap[nm] = p;
       }
-      b = siap[kunci]; pd = b.pd; tubuh.add(b.akar); b.ulang("Sword_Idle", 1, 0);
+      b = siap[nm]; pd = b.pd; tubuh.add(b.akar); if (b.fx) tubuh.add(b.fx.badan); b.ulang("Sword_Idle", 1, 0); if (H.hemat) b.fx?.ringkas();
     },
     lari(l) { b.ulang("Sprint_Loop", .5 + l * .052, .15); },
     ke(p) { const n = nama.get(p); if (n === "menang") b.main([S1("Sword_Regular_B", .02, .53, .5, .2)]); else b.ulang("Sword_Idle", 1, .22); },
     main(t) { const u = urutan(t); if (u) b.main(u, t.at(-1) && nama.get(t.at(-1)[1]) === "SEDIA" ? "Sword_Idle" : ""); },
-    aktif: () => b.aktif(), maju: dt => b.maju(dt), kain() {}
+    aktif: () => b.aktif(), maju: dt => b.maju(dt), kain(t, laju) { if (!b.sut) return; const v = Math.min(1, laju / 13); b.sut.gerak(t, v); b.fx.maju(t, v); }, ringkas() { H.hemat = true; b.fx?.ringkas(); }
   };
   H.tukar("l"); return H;
 }
