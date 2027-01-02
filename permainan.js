@@ -402,12 +402,27 @@ function bukaHadiah() {
   $("hadiahTajuk").textContent = a ? "Reward claimed" : "Thank you for playing!";
   $("hadiahTeks").textContent = a ? "All your Form 4 and Form 5 Physics formulas on one page." : "A gift from Sir Berg: all your Form 4 and Form 5 Physics formulas on one page.";
   $("hadiahAmbil").hidden = $("hadiahIkut").hidden = a; $("hadiahMuat").hidden = $("hadiahBalik").hidden = !a; $("hadiahAmbil").textContent = log ? "Claim your reward" : "Log in to claim";
-  $("hadiahNota").textContent = a ? "Can't download? Open this page in Safari or Chrome." : log ? "" : "New here? Make a free account with a nickname and a PIN."; $("hadiahNota").hidden = a ? false : log;
-  if (!$("hadiah").open) $("hadiah").showModal(); $("hadiah").scrollTop = 0;
+  $("hadiahNota").textContent = a ? NOTAPDF : log ? "" : "New here? Make a free account with a nickname and a PIN."; $("hadiahNota").hidden = a ? false : log;
+  if (a && IOS) sediaPdf(); if (!$("hadiah").open) $("hadiah").showModal(); $("hadiah").scrollTop = 0;
 }
 function ambilHadiah() { mahuHadiah = false; data.hadiah = data.nama; simpanTempatan(); BUNYI.menang(); lukisHadiah(); bukaHadiah(); }
 $("hadiahBtn").onclick = () => { BUNYI.tekan(); bukaHadiah(); };
 $("hadiahAmbil").onclick = () => { if (data.token) return ambilHadiah(); BUNYI.tekan(); mahuHadiah = true; $("hadiah").close(); keLog(); $("pilihNota").textContent = "Log in or make a new player to claim your reward."; };
+// iPhone and iPad: opened from the home screen, a link to the PDF fills the app with no way back, so the file goes to the share sheet (Save to Files) instead.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), APP = navigator.standalone === true || matchMedia("(display-mode:standalone)").matches;
+let failPdf = null, ambilPdf = null;
+const sediaPdf = () => ambilPdf ||= fetch($("hadiahMuat").href).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => failPdf = new File([b], "SPM-Physics-Formulas-FIZIKEZ.pdf", { type: "application/pdf" })).catch(() => { ambilPdf = null; });
+const notaPdf = t => { $("hadiahNota").textContent = t; };
+const bolehKongsi = () => { try { return !!navigator.canShare?.({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] }); } catch { return false; } };
+$("hadiahMuat").onclick = async e => {
+  if (!IOS) return;
+  if (!bolehKongsi()) { if (APP) { e.preventDefault(); notaPdf("Open this game in Safari to download the PDF."); } return; }
+  e.preventDefault(); if (!failPdf) { notaPdf("Getting your PDF..."); await sediaPdf(); }
+  if (!failPdf) return notaPdf("No connection. Please try again.");
+  try { await navigator.share({ files: [failPdf] }); notaPdf(NOTAPDF); } catch (x) { notaPdf(x?.name === "AbortError" ? NOTAPDF : "Your PDF is ready. Tap Save PDF again."); }
+};
+const NOTAPDF = IOS && bolehKongsi() ? "Tap Save PDF, then choose Save to Files." : IOS && APP ? "Open this game in Safari to download the PDF." : "Can't download? Open this page in Safari or Chrome.";
+if (IOS) $("hadiahMuat").textContent = "Save PDF";
 $("hadiahTutup").onclick = $("hadiahBalik").onclick = () => { BUNYI.tekan(); $("hadiah").close(); };
 $("hadiah").addEventListener("close", () => { if (!mahuHadiah && data.berita !== BERITA) bukaBerita(); }); // What's New waits for the reward window
 
