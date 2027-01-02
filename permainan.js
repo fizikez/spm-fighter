@@ -160,7 +160,7 @@ const sutFail = i => i < 2 ? 0 : Math.min(6, i); // Rookie and Fighter share the
 const tangga = (ol, aku = -1, sut = false) => ol.replaceChildren(...PANGKAT.map((n, i) => { const l = el("li", null, i === aku ? "aku" : ""), b = el("b", n, "pangkat"); b.dataset.p = i; const jl = el("span", `${i * 100}–${i < 6 ? i * 100 + 99 : 630} ★`); if (sut) { const d = el("div"), k = el("button", null, "sutKecil"), g = el("img"); ol.classList.add("sut"); k.type = "button"; k.setAttribute("aria-label", `See the ${n} armour`); g.src = `./sut-${sutFail(i)}-k.webp`; g.alt = ""; g.loading = "lazy"; k.append(g); k.onclick = () => bukaSut(i); d.append(b, jl); l.append(lambang(i), d, k); } else l.append(lambang(i), b, jl); return l; }));
 const pangkat = n => { const i = Math.min(6, Math.floor(n / 100)), e = el("small", PANGKAT[i] + (i < 6 ? " " + ["I", "II", "III", "IV"][Math.floor(n % 100 / 25)] : ""), "pangkat"); e.dataset.p = i; return e; };
 function lukisAkaun() {
-  const log = !!data.token; $("rankBtn").hidden = !API_URL; $("akaunBtn").hidden = !API_URL; $("heroBtn").hidden = !!API_URL && !log && !guru && !data.watak;
+  const log = !!data.token; lukisHadiah(); $("hadiahBtn").hidden = !API_URL; $("rankBtn").hidden = !API_URL; $("akaunBtn").hidden = !API_URL; $("heroBtn").hidden = !!API_URL && !log && !guru && !data.watak;
   $("heroTeks").textContent = log || data.namaHero ? namaHero() : "Welcome";
   $("akaunTeks").textContent = guru && !log ? "Teacher mode: all levels open" : !API_URL ? "Saved on this device" : !log ? "Not logged in" : data.belumHantar ? "Not synced yet" : "";
   if (log && API_URL && !data.belumHantar) $("akaunTeks").append(pangkat(jumlah("f4") + jumlah("f5") + jumlah("campur")), ", saved");
@@ -190,6 +190,7 @@ let lepasPilih = null;
 const susunBorang = (rumah, sebelum, log) => { rumah.insertBefore($("pilihBorang"), sebelum); $("menuPanel").hidden = log; $("masukKotak").hidden = !log; $("pilihSiap").hidden = log; $("ralat").textContent = ""; pilihWatak(data.watak || "l"); };
 function kePilih(lepas) { sesi++; lepasPilih = lepas; tunjuk("pilih"); adegan.setDunia("F4-1"); adegan.menu(); susunBorang($("pilih"), null, false); }
 // Login is the first page: the same page as the menu, with the login form in place of the stage menu.
+const NOTA = $("pilihNota").textContent;
 function keLog() {
   sesi++; lepasPilih = keMenu; tenang(); tunjuk("menu"); adegan.setDunia("F4-1"); adegan.menu(); lukisAkaun(); susunBorang($("menu"), $("kredit"), true); rankKecil();
   const balik = guru || luarTalian; $("tanpaLog").textContent = balik ? "Back to menu" : "Play without saving online"; $("tanpaLog").hidden = !balik;
@@ -209,7 +210,7 @@ $("pilihBorang").onsubmit = async e => {
   try {
     const j = await api({ aksi, nama, pin });
     data.nama = j.nama; data.token = j.token; data.kemajuan = gabung(data.kemajuan, j.kemajuan); $("pin").value = ""; $("nama").blur(); $("pin").blur(); rankMasa = 0;
-    if (s === sesi) siapPilih(); else simpanTempatan();
+    if (s === sesi) siapPilih(); else simpanTempatan(); $("pilihNota").textContent = NOTA; lukisHadiah(); if (mahuHadiah && !$("menu").hidden) ambilHadiah();
     hantar();
   } catch (x) { r.textContent = x.pelayan ? x.message : "Can't connect. Check your internet and try again."; if (!x.pelayan) $("tanpaLog").hidden = false; }
   btn.forEach(b => b.disabled = false);
@@ -392,6 +393,24 @@ $("beritaBtn").onclick = () => { BUNYI.tekan(); bukaBerita(); }; $("beritaTutup"
 $("berita").onclick = e => { if (e.target === $("berita")) { const r = $("berita").getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $("berita").close(); } }; // a tap outside also closes it
 $("berita").addEventListener("close", () => { data.berita = BERITA; simpanTempatan(); });
 
+/* ---------- reward ---------- */
+// The formula PDF. The player logs in before claiming. The window opens by itself until this account has claimed it; the gift on the menu stays.
+let mahuHadiah = false; const adaHadiah = () => !!data.token && data.hadiah === data.nama;
+const lukisHadiah = () => { const a = adaHadiah(); $("hadiahBtn").toggleAttribute("data-siap", a); $("hadiahBtn").setAttribute("aria-label", a ? "My reward" : "Claim your reward"); };
+function bukaHadiah() {
+  const a = adaHadiah(), log = !!data.token; $("hadiah").classList.toggle("siap", a);
+  $("hadiahTajuk").textContent = a ? "Reward claimed" : "Thank you for playing!";
+  $("hadiahTeks").textContent = a ? "All your Form 4 and Form 5 Physics formulas on one page." : "A gift from Sir Berg: all your Form 4 and Form 5 Physics formulas on one page.";
+  $("hadiahAmbil").hidden = $("hadiahIkut").hidden = a; $("hadiahMuat").hidden = $("hadiahBalik").hidden = !a; $("hadiahAmbil").textContent = log ? "Claim your reward" : "Log in to claim";
+  $("hadiahNota").textContent = a ? "Can't download? Open this page in Safari or Chrome." : log ? "" : "New here? Make a free account with a nickname and a PIN."; $("hadiahNota").hidden = a ? false : log;
+  if (!$("hadiah").open) $("hadiah").showModal(); $("hadiah").scrollTop = 0;
+}
+function ambilHadiah() { mahuHadiah = false; data.hadiah = data.nama; simpanTempatan(); BUNYI.menang(); lukisHadiah(); bukaHadiah(); }
+$("hadiahBtn").onclick = () => { BUNYI.tekan(); bukaHadiah(); };
+$("hadiahAmbil").onclick = () => { if (data.token) return ambilHadiah(); BUNYI.tekan(); mahuHadiah = true; $("hadiah").close(); keLog(); $("pilihNota").textContent = "Log in or make a new player to claim your reward."; };
+$("hadiahTutup").onclick = $("hadiahBalik").onclick = () => { BUNYI.tekan(); $("hadiah").close(); };
+$("hadiah").addEventListener("close", () => { if (!mahuHadiah && data.berita !== BERITA) bukaBerita(); }); // What's New waits for the reward window
+
 /* ---------- ranking ---------- */
 const TAB = [["semua", "All"], ["hf4", "Daily F4"], ["hf5", "Daily F5"], ["f4", "Form 4"], ["f5", "Form 5"], ["campur", "Mixed"]]; let rank = null, rankMasa = 0, rankSibuk = null, tabKini = "semua";
 // Places gained today, shown beside the name. The server sends nothing for anyone who has not gone up.
@@ -438,4 +457,4 @@ $("rankBtn").onclick = () => { BUNYI.tekan(); tabKini = "semua"; bukaRank(); };
 $("rankTutup").onclick = () => $("rank").close();
 $("rankMasuk").onclick = () => { $("rank").close(); keLog(); };
 
-segarHero(); keMenu(); if (data.berita !== BERITA) bukaBerita(); $("muat").className = "siap"; setTimeout(() => $("muat").remove(), 600); sediaBank.then(() => { sediaRank = true; if (!$("menu").hidden) { lukisKhas(); rankKecil(); } }); if (data.belumHantar) hantar();
+segarHero(); keMenu(); if (API_URL && !guru && !adaHadiah()) bukaHadiah(); else if (data.berita !== BERITA) bukaBerita(); $("muat").className = "siap"; setTimeout(() => $("muat").remove(), 600); sediaBank.then(() => { sediaRank = true; if (!$("menu").hidden) { lukisKhas(); rankKecil(); } }); if (data.belumHantar) hantar();
